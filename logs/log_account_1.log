@@ -1,0 +1,38 @@
+2026-06-04 16:30:52 初始化(代理:socks5://47.90.224.62:57781)
+2026-06-04 16:30:52 已从cookies/account_1.json加载22cookie
+2026-06-04 16:30:52 [1/13]ZA|now 7-d|news
+2026-06-04 16:30:53 Error:Page.goto: net::ERR_SOCKS_CONNECTION_FAILED at https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-04 16:30:57 Error:Page.goto: net::ERR_CONNECTION_RESET at https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-04 16:30:57 未收到响应(1/5重试)
+2026-06-04 16:30:58 换代理:socks5://47.90.224.62:49092
+2026-06-04 16:30:58 已从cookies/account_1.json加载22cookie
+2026-06-04 16:31:02 Error:Page.goto: net::ERR_SOCKS_CONNECTION_FAILED at https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-04 16:31:06 Error:Page.goto: net::ERR_CONNECTION_RESET at https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-04 16:31:06 未收到响应(2/5重试)
+2026-06-04 16:31:06 换代理:socks5://47.90.224.62:49171
+2026-06-04 16:31:06 已从cookies/account_1.json加载22cookie
+2026-06-04 16:31:09 Error:Page.goto: net::ERR_CONNECTION_RESET at https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-04 16:31:13 Error:Page.goto: net::ERR_CONNECTION_RESET at https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-04 16:31:13 5次重试失败:ZA|now 7-d|news
+2026-06-04 16:31:18 [2/13]ZA|now 7-d|images
+2026-06-04 16:31:18 TargetClosedError:Page.goto: Target page, context or browser has been closed
+2026-06-04 16:31:22 TargetClosedError:Page.goto: Target page, context or browser has been closed
+2026-06-04 16:31:22 未收到响应(1/5重试)
