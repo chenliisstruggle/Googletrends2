@@ -1,0 +1,20 @@
+#定义如何运行容器
+services:
+   Googletrends:
+    image: googletrends:latest  #使用刚构建的镜像
+    build: . # 在当前目录找Dockerfile来构建镜像
+    container_name: Googletrends2
+    restart: unless-stopped   #容器崩溃后自动重启
+
+    # 代理配置（根据你的代理服务填写）
+    # environment:
+    #   - HTTP_PROXY=http://your-proxy:port
+    #   - HTTPS_PROXY=http://your-proxy:port
+
+    volumes:
+      - .:/app:rw #整个项目文件夹映射进去读写（代码改了容器里立刻生效）
+
+    # 网络模式（支持host或bridge）
+    # 如果用代理，用host模式更方便：host表示用宿主机网络
+    network_mode: "host"
+

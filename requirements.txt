@@ -1,0 +1,7 @@
+#第三方依赖
+cloakbrowser[geoip]>=0.3.30
+playwright>=1.50.0
+requests>=2.32.0
+
+# 本地安装：pip install -r requirements.txt
+# Docker构建：Dockerfile里COPY requirements.txt . 然后 pip install
