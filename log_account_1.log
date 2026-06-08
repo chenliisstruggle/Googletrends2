@@ -1,0 +1,510 @@
+2026-06-08 06:16:03 INFO 抓取开始: socks5://47.90.224.62:58605
+2026-06-08 06:16:03 INFO [1/25] ZA|now 7-d|news
+2026-06-08 06:16:43 WARNING 抓取异常(1/2):TimeoutError: Page.goto: Timeout 40000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-08 06:16:48 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 5000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+2026-06-08 06:17:30 WARNING 抓取异常(2/2):TimeoutError: Page.goto: Timeout 40000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-08 06:17:35 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 5000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 06:17:35 WARNING 换代理重试 (2/3): ZA|now 7-d|news
+2026-06-08 06:17:36 INFO 换代理重建Context: socks5://47.90.224.62:49782
+2026-06-08 06:18:18 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:18:23 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 5000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 06:19:06 WARNING 抓取异常(2/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:19:06 WARNING 换代理重试 (3/3): ZA|now 7-d|news
+2026-06-08 06:19:06 INFO 换代理重建Context: socks5://47.90.224.62:53044
+2026-06-08 06:19:50 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:20:33 WARNING 抓取异常(2/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:20:34 ERROR ZA|now 7-d|news 换代理3次仍未抓到数据
+2026-06-08 06:20:34 ERROR 单账号最终失败:ZA|now 7-d|news
+2026-06-08 06:20:37 INFO [2/25] ZA|now 7-d|web
+2026-06-08 06:21:17 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:21:59 WARNING 抓取异常(2/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:21:59 WARNING 换代理重试 (2/3): ZA|now 7-d|web
+2026-06-08 06:22:00 INFO 换代理重建Context: socks5://47.85.101.170:40546
+2026-06-08 06:22:43 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:22:48 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 5000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 06:23:30 WARNING 抓取异常(2/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:23:30 WARNING 换代理重试 (3/3): ZA|now 7-d|web
+2026-06-08 06:23:31 INFO 换代理重建Context: socks5://47.90.224.62:54100
+2026-06-08 06:24:13 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:24:39 ERROR ZA|now 7-d|web 换代理3次仍未抓到数据
+2026-06-08 06:24:39 ERROR 单账号最终失败:ZA|now 7-d|web
+2026-06-08 06:24:43 INFO [3/25] ZA|now 7-d|images
+2026-06-08 06:24:48 WARNING 换代理重试 (2/3): ZA|now 7-d|images
+2026-06-08 06:24:49 INFO 换代理重建Context: socks5://47.90.224.62:49594
+2026-06-08 06:25:31 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:26:13 WARNING 抓取异常(2/2):TimeoutError: Page.goto: Timeout 40000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=images", waiting until "domcontentloaded"
+
+2026-06-08 06:26:18 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 5000ms exceeded.
+Call log:
+  - taking page screenshot
+
+2026-06-08 06:26:18 WARNING 换代理重试 (3/3): ZA|now 7-d|images
+2026-06-08 06:26:18 INFO 换代理重建Context: socks5://47.90.224.62:51231
+2026-06-08 06:27:02 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:27:06 WARNING 抓取异常(2/2):Error: Page.goto: net::ERR_CONNECTION_CLOSED at https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=images
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=images", waiting until "domcontentloaded"
+
+2026-06-08 06:27:06 ERROR ZA|now 7-d|images 换代理3次仍未抓到数据
+2026-06-08 06:27:06 ERROR 单账号最终失败:ZA|now 7-d|images
+2026-06-08 06:27:09 INFO [4/25] ZA|now 7-d|froogle
+2026-06-08 06:27:49 WARNING 抓取异常(1/2):TimeoutError: Page.goto: Timeout 40000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=froogle", waiting until "domcontentloaded"
+
+2026-06-08 06:27:54 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 5000ms exceeded.
+Call log:
+  - taking page screenshot
+
+2026-06-08 06:28:31 WARNING 换代理重试 (2/3): ZA|now 7-d|froogle
+2026-06-08 06:28:31 INFO 换代理重建Context: socks5://47.90.224.62:43614
+2026-06-08 06:29:15 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:29:57 WARNING 抓取异常(2/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:29:57 WARNING 换代理重试 (3/3): ZA|now 7-d|froogle
+2026-06-08 06:29:57 INFO 换代理重建Context: socks5://47.90.224.62:40098
+2026-06-08 06:30:34 ERROR ZA|now 7-d|froogle 换代理3次仍未抓到数据
+2026-06-08 06:30:34 ERROR 单账号最终失败:ZA|now 7-d|froogle
+2026-06-08 06:30:37 INFO [5/25] ZA|now 7-d|youtube
+2026-06-08 06:31:08 INFO 抓取成功: ZA|now 7-d|youtube (100条)
+2026-06-08 06:31:11 INFO [6/25] MX|now 7-d|news
+2026-06-08 06:31:21 INFO 抓取成功: MX|now 7-d|news (100条)
+2026-06-08 06:31:23 INFO [7/25] MX|now 7-d|web
+2026-06-08 06:31:30 INFO 抓取成功: MX|now 7-d|web (100条)
+2026-06-08 06:31:33 INFO [8/25] MX|now 7-d|images
+2026-06-08 06:31:47 INFO 抓取成功: MX|now 7-d|images (100条)
+2026-06-08 06:31:49 INFO [9/25] MX|now 7-d|froogle
+2026-06-08 06:31:58 WARNING 换代理重试 (2/3): MX|now 7-d|froogle
+2026-06-08 06:31:58 INFO 换代理重建Context: socks5://47.90.224.62:41463
+2026-06-08 06:32:41 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:32:46 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 5000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 06:33:28 WARNING 抓取异常(2/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:33:28 WARNING 换代理重试 (3/3): MX|now 7-d|froogle
+2026-06-08 06:33:29 INFO 换代理重建Context: socks5://47.85.101.170:58838
+2026-06-08 06:34:12 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:34:54 WARNING 抓取异常(2/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:34:55 ERROR MX|now 7-d|froogle 换代理3次仍未抓到数据
+2026-06-08 06:34:55 ERROR 单账号最终失败:MX|now 7-d|froogle
+2026-06-08 06:34:57 INFO [10/25] MX|now 7-d|youtube
+2026-06-08 06:35:37 WARNING 抓取异常(1/2):TimeoutError: Page.goto: Timeout 40000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=MX&date=now%207-d&hl=en&gprop=youtube", waiting until "domcontentloaded"
+
+2026-06-08 06:36:19 WARNING 抓取异常(2/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:36:19 WARNING 换代理重试 (2/3): MX|now 7-d|youtube
+2026-06-08 06:36:19 INFO 换代理重建Context: socks5://47.85.101.170:51326
+2026-06-08 06:36:58 WARNING 换代理重试 (3/3): MX|now 7-d|youtube
+2026-06-08 06:36:58 INFO 换代理重建Context: socks5://47.90.224.62:54406
+2026-06-08 06:37:42 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:37:47 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 5000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 06:38:30 WARNING 抓取异常(2/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:38:30 ERROR MX|now 7-d|youtube 换代理3次仍未抓到数据
+2026-06-08 06:38:30 ERROR 单账号最终失败:MX|now 7-d|youtube
+2026-06-08 06:38:34 INFO [11/25] US|now 7-d|news
+2026-06-08 06:39:14 WARNING 抓取异常(1/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:39:45 WARNING 抓取异常(2/2):Error: Response.text: Protocol error (Network.getResponseBody): No resource with given identifier found
+2026-06-08 06:39:45 WARNING 换代理重试 (2/3): US|now 7-d|news
+2026-06-08 06:39:46 INFO 换代理重建Context: socks5://47.90.224.62:41195
+2026-06-08 06:40:28 WARNING 抓取异常(1/2):TimeoutError: Page.goto: Timeout 40000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=US&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-08 06:41:10 WARNING 抓取异常(2/2):TimeoutError: Timeout 40000ms exceeded while waiting for event "response"
+2026-06-08 06:41:11 WARNING 换代理重试 (3/3): US|now 7-d|news
+2026-06-08 06:41:11 INFO 换代理重建Context: socks5://47.90.224.62:52373
+2026-06-08 06:41:29 WARNING 抓取异常(1/2):Error: Page.goto: net::ERR_SOCKS_CONNECTION_FAILED at https://trends.google.com/explore?geo=US&date=now%207-d&hl=en&gprop=news
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=US&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-08 06:46:47 INFO 抓取开始: socks5://47.85.101.170:49974
+2026-06-08 06:46:47 INFO [1/25] ZA|now 7-d|news
+2026-06-08 06:47:00 WARNING 换代理重试 (2/3): ZA|now 7-d|news
+2026-06-08 06:47:00 INFO 换代理重建Context: socks5://47.85.101.170:41600
+2026-06-08 06:47:49 WARNING 换代理重试 (3/3): ZA|now 7-d|news
+2026-06-08 06:47:49 INFO 换代理重建Context: socks5://47.85.101.170:43788
+2026-06-08 06:48:01 ERROR ZA|now 7-d|news 换代理3次仍未抓到数据
+2026-06-08 06:48:01 ERROR 单账号最终失败:ZA|now 7-d|news
+2026-06-08 06:48:05 INFO 本轮账号统计: 处理=1, 成功=0, 失败=1, 移交=0, 接手重试=0, 重试成功=0, 重试失败=0
+2026-06-08 06:48:23 INFO 抓取开始: socks5://47.85.101.170:49672
+2026-06-08 06:48:24 INFO [1/25] ZA|now 7-d|news
+2026-06-08 06:49:06 WARNING 换代理重试 (2/3): ZA|now 7-d|news
+2026-06-08 06:49:07 INFO 换代理重建Context: socks5://47.85.101.170:50153
+2026-06-08 06:50:10 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 06:50:24 WARNING 换代理重试 (3/3): ZA|now 7-d|news
+2026-06-08 06:50:24 INFO 换代理重建Context: socks5://47.90.224.62:41716
+2026-06-08 06:50:42 ERROR ZA|now 7-d|news 换代理3次仍未抓到数据
+2026-06-08 06:50:42 ERROR 单账号最终失败:ZA|now 7-d|news
+2026-06-08 06:50:45 INFO [2/25] ZA|now 7-d|web
+2026-06-08 06:50:51 WARNING 换代理重试 (2/3): ZA|now 7-d|web
+2026-06-08 06:50:51 INFO 换代理重建Context: socks5://54.202.90.21:55207
+2026-06-08 06:51:05 WARNING 换代理重试 (3/3): ZA|now 7-d|web
+2026-06-08 06:51:06 INFO 换代理重建Context: socks5://47.85.101.170:49501
+2026-06-08 06:52:10 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 06:53:12 WARNING 抓取异常(2/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 06:53:12 ERROR ZA|now 7-d|web 换代理3次仍未抓到数据
+2026-06-08 06:53:12 ERROR 单账号最终失败:ZA|now 7-d|web
+2026-06-08 06:53:15 INFO [3/25] ZA|now 7-d|images
+2026-06-08 06:54:15 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 06:55:17 WARNING 抓取异常(2/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 06:55:17 WARNING 换代理重试 (2/3): ZA|now 7-d|images
+2026-06-08 06:55:18 INFO 换代理重建Context: socks5://47.90.224.62:42966
+2026-06-08 06:55:52 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 06:55:52 INFO 抓取成功: ZA|now 7-d|images (100条)
+2026-06-08 06:55:56 INFO [4/25] ZA|now 7-d|froogle
+2026-06-08 06:56:19 INFO 抓取成功: ZA|now 7-d|froogle (100条)
+2026-06-08 06:56:22 INFO [5/25] ZA|now 7-d|youtube
+2026-06-08 06:56:34 INFO 抓取成功: ZA|now 7-d|youtube (100条)
+2026-06-08 06:56:37 INFO [6/25] MX|now 7-d|news
+2026-06-08 06:56:43 INFO 抓取成功: MX|now 7-d|news (100条)
+2026-06-08 06:56:46 INFO [7/25] MX|now 7-d|web
+2026-06-08 06:56:51 INFO 抓取成功: MX|now 7-d|web (100条)
+2026-06-08 06:56:54 INFO [8/25] MX|now 7-d|images
+2026-06-08 06:57:00 INFO 抓取成功: MX|now 7-d|images (100条)
+2026-06-08 06:57:03 INFO [9/25] MX|now 7-d|froogle
+2026-06-08 06:57:09 INFO 抓取成功: MX|now 7-d|froogle (100条)
+2026-06-08 06:57:11 INFO [10/25] MX|now 7-d|youtube
+2026-06-08 06:57:17 INFO 抓取成功: MX|now 7-d|youtube (100条)
+2026-06-08 06:57:20 INFO [11/25] US|now 7-d|news
+2026-06-08 06:57:26 INFO 抓取成功: US|now 7-d|news (100条)
+2026-06-08 06:57:28 INFO [12/25] US|now 7-d|web
+2026-06-08 06:57:33 WARNING 换代理重试 (2/3): US|now 7-d|web
+2026-06-08 06:57:33 INFO 换代理重建Context: socks5://54.202.90.21:46787
+2026-06-08 06:57:45 WARNING 换代理重试 (3/3): US|now 7-d|web
+2026-06-08 06:57:45 INFO 换代理重建Context: socks5://47.85.101.170:51505
+2026-06-08 06:58:40 ERROR US|now 7-d|web 换代理3次仍未抓到数据
+2026-06-08 06:58:40 ERROR 单账号最终失败:US|now 7-d|web
+2026-06-08 06:58:43 INFO [13/25] US|now 7-d|images
+2026-06-08 06:58:52 WARNING 换代理重试 (2/3): US|now 7-d|images
+2026-06-08 06:58:53 INFO 换代理重建Context: socks5://54.202.90.21:40802
+2026-06-08 06:59:18 WARNING 换代理重试 (3/3): US|now 7-d|images
+2026-06-08 06:59:18 INFO 换代理重建Context: socks5://47.85.101.170:50914
+2026-06-08 07:00:12 ERROR US|now 7-d|images 换代理3次仍未抓到数据
+2026-06-08 07:00:12 ERROR 单账号最终失败:US|now 7-d|images
+2026-06-08 07:00:15 INFO [14/25] US|now 7-d|froogle
+2026-06-08 07:00:24 WARNING 换代理重试 (2/3): US|now 7-d|froogle
+2026-06-08 07:00:24 INFO 换代理重建Context: socks5://54.202.90.21:43340
+2026-06-08 07:00:36 WARNING 换代理重试 (3/3): US|now 7-d|froogle
+2026-06-08 07:00:37 INFO 换代理重建Context: socks5://54.202.90.21:52679
+2026-06-08 07:01:40 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 07:02:44 WARNING 抓取异常(2/2):TimeoutError: Page.goto: Timeout 60000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=US&date=now%207-d&hl=en&gprop=froogle", waiting until "domcontentloaded"
+
+2026-06-08 07:02:54 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+
+2026-06-08 07:02:54 ERROR US|now 7-d|froogle 换代理3次仍未抓到数据
+2026-06-08 07:02:54 ERROR 单账号最终失败:US|now 7-d|froogle
+2026-06-08 07:02:57 INFO [15/25] US|now 7-d|youtube
+2026-06-08 07:03:03 WARNING 换代理重试 (2/3): US|now 7-d|youtube
+2026-06-08 07:03:03 INFO 换代理重建Context: socks5://47.90.224.62:57348
+2026-06-08 07:04:06 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 07:04:56 WARNING 换代理重试 (3/3): US|now 7-d|youtube
+2026-06-08 07:04:57 INFO 换代理重建Context: socks5://54.202.90.21:57156
+2026-06-08 07:05:10 INFO 抓取成功: US|now 7-d|youtube (100条)
+2026-06-08 07:05:12 INFO [16/25] TH|now 7-d|news
+2026-06-08 07:05:19 INFO 抓取成功: TH|now 7-d|news (100条)
+2026-06-08 07:05:23 INFO [17/25] TH|now 7-d|web
+2026-06-08 07:05:30 INFO 抓取成功: TH|now 7-d|web (100条)
+2026-06-08 07:05:32 INFO [18/25] TH|now 7-d|images
+2026-06-08 07:05:39 INFO 抓取成功: TH|now 7-d|images (100条)
+2026-06-08 07:05:42 INFO [19/25] TH|now 7-d|froogle
+2026-06-08 07:05:50 INFO 抓取成功: TH|now 7-d|froogle (100条)
+2026-06-08 07:05:53 INFO [20/25] TH|now 7-d|youtube
+2026-06-08 07:06:00 INFO 抓取成功: TH|now 7-d|youtube (100条)
+2026-06-08 07:06:03 INFO [21/25] TZ|now 7-d|news
+2026-06-08 07:06:09 INFO 抓取成功: TZ|now 7-d|news (78条)
+2026-06-08 07:06:12 INFO [22/25] TZ|now 7-d|web
+2026-06-08 07:06:19 INFO 抓取成功: TZ|now 7-d|web (100条)
+2026-06-08 07:06:23 INFO [23/25] TZ|now 7-d|images
+2026-06-08 07:06:29 INFO 抓取成功: TZ|now 7-d|images (100条)
+2026-06-08 07:06:32 INFO [24/25] TZ|now 7-d|froogle
+2026-06-08 07:06:38 WARNING 换代理重试 (2/3): TZ|now 7-d|froogle
+2026-06-08 07:06:39 INFO 换代理重建Context: socks5://54.202.90.21:59219
+2026-06-08 07:07:16 WARNING 换代理重试 (3/3): TZ|now 7-d|froogle
+2026-06-08 07:07:16 INFO 换代理重建Context: socks5://47.85.101.170:44757
+2026-06-08 07:08:21 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 07:08:21 ERROR TZ|now 7-d|froogle 换代理3次仍未抓到数据
+2026-06-08 07:08:21 ERROR 单账号最终失败:TZ|now 7-d|froogle
+2026-06-08 07:08:24 INFO [25/25] TZ|now 7-d|youtube
+2026-06-08 07:09:10 WARNING 换代理重试 (2/3): TZ|now 7-d|youtube
+2026-06-08 07:09:10 INFO 换代理重建Context: socks5://47.90.224.62:40013
+2026-06-08 07:09:56 INFO 抓取成功: TZ|now 7-d|youtube (100条)
+2026-06-08 07:09:59 INFO 本轮账号统计: 处理=25, 成功=19, 失败=6, 移交=0, 接手重试=0, 重试成功=0, 重试失败=0
+2026-06-08 07:14:59 INFO Cookie更新开始: socks5://47.90.224.62:42042
+2026-06-08 07:16:00 ERROR Cookie更新异常:TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 07:16:00 WARNING Cookie更新失败，换代理重试
+2026-06-08 07:16:00 INFO Cookie更新换代理: socks5://54.202.90.21:49789
+2026-06-08 07:16:35 INFO Cookie更新成功
+2026-06-08 07:20:00 INFO Cookie更新开始: socks5://47.90.224.62:45843
+2026-06-08 07:20:24 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 07:20:24 INFO Cookie更新成功
+2026-06-08 07:24:59 INFO Cookie更新开始: socks5://47.90.224.62:54927
+2026-06-08 07:25:19 INFO Cookie更新成功
+2026-06-08 07:29:59 INFO Cookie更新开始: socks5://47.90.224.62:49325
+2026-06-08 07:30:39 INFO Cookie更新成功
+2026-06-08 07:34:59 INFO Cookie更新开始: socks5://47.90.224.62:46235
+2026-06-08 07:35:45 INFO Cookie更新成功
+2026-06-08 07:40:00 INFO Cookie更新开始: socks5://54.202.90.21:47642
+2026-06-08 07:40:17 INFO Cookie更新成功
+2026-06-08 07:45:00 INFO Cookie更新开始: socks5://47.90.224.62:41178
+2026-06-08 07:46:00 ERROR Cookie更新异常:TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 07:46:00 WARNING Cookie更新失败，换代理重试
+2026-06-08 07:46:00 INFO Cookie更新换代理: socks5://47.85.101.170:40577
+2026-06-08 07:46:16 ERROR Cookie更新异常:Error: Page.goto: net::ERR_SOCKS_CONNECTION_FAILED at https://trends.google.com/explore?geo=Worldwide&hl=en&date=now%207-d&gprop=news
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=Worldwide&hl=en&date=now%207-d&gprop=news", waiting until "domcontentloaded"
+
+2026-06-08 07:46:16 ERROR Cookie更新失败
+2026-06-08 07:49:59 INFO Cookie更新开始: socks5://47.90.224.62:41592
+2026-06-08 07:51:00 ERROR Cookie更新异常:TimeoutError: Page.goto: Timeout 60000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=Worldwide&hl=en&date=now%207-d&gprop=news", waiting until "domcontentloaded"
+
+2026-06-08 07:51:00 WARNING Cookie更新失败，换代理重试
+2026-06-08 07:51:00 INFO Cookie更新换代理: socks5://47.90.224.62:59064
+2026-06-08 07:51:57 INFO Cookie更新成功
+2026-06-08 07:54:59 INFO Cookie更新开始: socks5://47.90.224.62:54384
+2026-06-08 07:55:22 INFO Cookie更新成功
+2026-06-08 08:00:00 INFO 抓取开始: socks5://47.90.224.62:40040
+2026-06-08 08:00:00 INFO [1/25] ZA|now 7-d|news
+2026-06-08 08:00:42 INFO 抓取成功: ZA|now 7-d|news (100条)
+2026-06-08 08:00:45 INFO [2/25] ZA|now 7-d|web
+2026-06-08 08:00:55 INFO 抓取成功: ZA|now 7-d|web (100条)
+2026-06-08 08:00:58 INFO [3/25] ZA|now 7-d|images
+2026-06-08 08:01:11 INFO 抓取成功: ZA|now 7-d|images (100条)
+2026-06-08 08:01:14 INFO [4/25] ZA|now 7-d|froogle
+2026-06-08 08:01:25 WARNING 换代理重试 (2/3): ZA|now 7-d|froogle
+2026-06-08 08:01:26 INFO 换代理重建Context: socks5://47.90.224.62:55361
+2026-06-08 08:02:29 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:03:31 WARNING 抓取异常(2/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:03:31 WARNING 换代理重试 (3/3): ZA|now 7-d|froogle
+2026-06-08 08:03:32 INFO 换代理重建Context: socks5://47.90.224.62:57398
+2026-06-08 08:04:06 WARNING 抓取异常(1/2):Error: Page.goto: net::ERR_TIMED_OUT at https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=froogle
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=froogle", waiting until "domcontentloaded"
+
+2026-06-08 08:04:37 WARNING 抓取异常(2/2):Error: Page.goto: net::ERR_TIMED_OUT at https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=froogle
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=froogle", waiting until "domcontentloaded"
+
+2026-06-08 08:04:38 ERROR ZA|now 7-d|froogle 换代理3次仍未抓到数据
+2026-06-08 08:04:38 ERROR 单账号最终失败:ZA|now 7-d|froogle
+2026-06-08 08:04:40 INFO [5/25] ZA|now 7-d|youtube
+2026-06-08 08:05:40 WARNING 抓取异常(1/2):TimeoutError: Page.goto: Timeout 60000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=youtube", waiting until "domcontentloaded"
+
+2026-06-08 08:05:50 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 08:06:52 WARNING 抓取异常(2/2):TimeoutError: Page.goto: Timeout 60000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=ZA&date=now%207-d&hl=en&gprop=youtube", waiting until "domcontentloaded"
+
+2026-06-08 08:07:02 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+2026-06-08 08:07:02 WARNING 换代理重试 (2/3): ZA|now 7-d|youtube
+2026-06-08 08:07:03 INFO 换代理重建Context: socks5://47.90.224.62:50491
+2026-06-08 08:07:41 WARNING 换代理重试 (3/3): ZA|now 7-d|youtube
+2026-06-08 08:07:41 INFO 换代理重建Context: socks5://47.85.101.170:43101
+2026-06-08 08:08:44 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:09:32 ERROR ZA|now 7-d|youtube 换代理3次仍未抓到数据
+2026-06-08 08:09:32 ERROR 单账号最终失败:ZA|now 7-d|youtube
+2026-06-08 08:09:35 INFO [6/25] MX|now 7-d|news
+2026-06-08 08:09:42 WARNING 换代理重试 (2/3): MX|now 7-d|news
+2026-06-08 08:09:42 INFO 换代理重建Context: socks5://47.90.224.62:46098
+2026-06-08 08:10:45 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:11:03 WARNING 抓取异常(2/2):Error: Page.goto: net::ERR_SOCKS_CONNECTION_FAILED at https://trends.google.com/explore?geo=MX&date=now%207-d&hl=en&gprop=news
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=MX&date=now%207-d&hl=en&gprop=news", waiting until "domcontentloaded"
+
+2026-06-08 08:11:03 WARNING 换代理重试 (3/3): MX|now 7-d|news
+2026-06-08 08:11:04 INFO 换代理重建Context: socks5://54.202.90.21:52553
+2026-06-08 08:12:07 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:12:17 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 08:13:19 WARNING 抓取异常(2/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:13:29 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 08:13:29 ERROR MX|now 7-d|news 换代理3次仍未抓到数据
+2026-06-08 08:13:29 ERROR 单账号最终失败:MX|now 7-d|news
+2026-06-08 08:13:32 INFO [7/25] MX|now 7-d|web
+2026-06-08 08:14:32 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:14:42 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 08:15:45 WARNING 抓取异常(2/2):TimeoutError: Page.goto: Timeout 60000ms exceeded.
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=MX&date=now%207-d&hl=en", waiting until "domcontentloaded"
+
+2026-06-08 08:15:55 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 08:15:55 WARNING 换代理重试 (2/3): MX|now 7-d|web
+2026-06-08 08:15:55 INFO 换代理重建Context: socks5://47.85.101.170:49415
+2026-06-08 08:16:16 WARNING 换代理重试 (3/3): MX|now 7-d|web
+2026-06-08 08:16:17 INFO 换代理重建Context: socks5://54.202.90.21:55604
+2026-06-08 08:16:30 ERROR MX|now 7-d|web 换代理3次仍未抓到数据
+2026-06-08 08:16:30 ERROR 单账号最终失败:MX|now 7-d|web
+2026-06-08 08:16:33 INFO [8/25] MX|now 7-d|images
+2026-06-08 08:16:43 WARNING 换代理重试 (2/3): MX|now 7-d|images
+2026-06-08 08:16:43 INFO 换代理重建Context: socks5://54.202.90.21:54373
+2026-06-08 08:17:06 WARNING 换代理重试 (3/3): MX|now 7-d|images
+2026-06-08 08:17:07 INFO 换代理重建Context: socks5://54.202.90.21:56774
+2026-06-08 08:17:34 ERROR MX|now 7-d|images 换代理3次仍未抓到数据
+2026-06-08 08:17:34 ERROR 单账号最终失败:MX|now 7-d|images
+2026-06-08 08:17:36 INFO [9/25] MX|now 7-d|froogle
+2026-06-08 08:17:53 WARNING 换代理重试 (2/3): MX|now 7-d|froogle
+2026-06-08 08:17:54 INFO 换代理重建Context: socks5://54.202.90.21:41180
+2026-06-08 08:18:40 WARNING 换代理重试 (3/3): MX|now 7-d|froogle
+2026-06-08 08:18:40 INFO 换代理重建Context: socks5://47.90.224.62:58639
+2026-06-08 08:19:07 ERROR MX|now 7-d|froogle 换代理3次仍未抓到数据
+2026-06-08 08:19:07 ERROR 单账号最终失败:MX|now 7-d|froogle
+2026-06-08 08:19:10 INFO [10/25] MX|now 7-d|youtube
+2026-06-08 08:19:16 WARNING 换代理重试 (2/3): MX|now 7-d|youtube
+2026-06-08 08:19:17 INFO 换代理重建Context: socks5://47.90.224.62:53464
+2026-06-08 08:20:19 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:20:33 WARNING 抓取异常(2/2):Error: Page.goto: net::ERR_CONNECTION_CLOSED at https://trends.google.com/explore?geo=MX&date=now%207-d&hl=en&gprop=youtube
+Call log:
+  - navigating to "https://trends.google.com/explore?geo=MX&date=now%207-d&hl=en&gprop=youtube", waiting until "domcontentloaded"
+
+2026-06-08 08:20:34 WARNING 换代理重试 (3/3): MX|now 7-d|youtube
+2026-06-08 08:20:34 INFO 换代理重建Context: socks5://47.85.101.170:57386
+2026-06-08 08:21:20 ERROR MX|now 7-d|youtube 换代理3次仍未抓到数据
+2026-06-08 08:21:20 ERROR 单账号最终失败:MX|now 7-d|youtube
+2026-06-08 08:21:23 INFO [11/25] US|now 7-d|news
+2026-06-08 08:21:32 INFO 抓取成功: US|now 7-d|news (100条)
+2026-06-08 08:21:34 INFO [12/25] US|now 7-d|web
+2026-06-08 08:21:41 INFO 抓取成功: US|now 7-d|web (100条)
+2026-06-08 08:21:45 INFO [13/25] US|now 7-d|images
+2026-06-08 08:21:51 INFO 抓取成功: US|now 7-d|images (100条)
+2026-06-08 08:21:54 INFO [14/25] US|now 7-d|froogle
+2026-06-08 08:22:00 WARNING 换代理重试 (2/3): US|now 7-d|froogle
+2026-06-08 08:22:00 INFO 换代理重建Context: socks5://47.85.101.170:49089
+2026-06-08 08:23:04 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:23:18 WARNING 抓取异常(2/2):Error: Response.text: Protocol error (Network.getResponseBody): No resource with given identifier found
+2026-06-08 08:23:19 WARNING 换代理重试 (3/3): US|now 7-d|froogle
+2026-06-08 08:23:19 INFO 换代理重建Context: socks5://47.90.224.62:42059
+2026-06-08 08:24:03 ERROR US|now 7-d|froogle 换代理3次仍未抓到数据
+2026-06-08 08:24:03 ERROR 单账号最终失败:US|now 7-d|froogle
+2026-06-08 08:24:05 INFO [15/25] US|now 7-d|youtube
+2026-06-08 08:24:49 WARNING 换代理重试 (2/3): US|now 7-d|youtube
+2026-06-08 08:24:49 INFO 换代理重建Context: socks5://47.85.101.170:49986
+2026-06-08 08:25:53 WARNING 抓取异常(1/2):TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:26:29 INFO 抓取成功: US|now 7-d|youtube (100条)
+2026-06-08 08:26:32 INFO [16/25] TH|now 7-d|news
+2026-06-08 08:26:41 INFO 抓取成功: TH|now 7-d|news (100条)
+2026-06-08 08:26:44 INFO [17/25] TH|now 7-d|web
+2026-06-08 08:26:52 INFO 抓取成功: TH|now 7-d|web (100条)
+2026-06-08 08:26:55 INFO [18/25] TH|now 7-d|images
+2026-06-08 08:27:07 INFO 抓取成功: TH|now 7-d|images (100条)
+2026-06-08 08:27:10 INFO [19/25] TH|now 7-d|froogle
+2026-06-08 08:27:18 INFO 抓取成功: TH|now 7-d|froogle (100条)
+2026-06-08 08:27:20 INFO [20/25] TH|now 7-d|youtube
+2026-06-08 08:27:28 WARNING 换代理重试 (2/3): TH|now 7-d|youtube
+2026-06-08 08:27:29 INFO 换代理重建Context: socks5://54.202.90.21:51928
+2026-06-08 08:27:49 INFO 抓取成功: TH|now 7-d|youtube (100条)
+2026-06-08 08:27:52 INFO [21/25] TZ|now 7-d|news
+2026-06-08 08:28:04 INFO 抓取成功: TZ|now 7-d|news (80条)
+2026-06-08 08:28:06 INFO [22/25] TZ|now 7-d|web
+2026-06-08 08:28:14 INFO 抓取成功: TZ|now 7-d|web (100条)
+2026-06-08 08:28:16 INFO [23/25] TZ|now 7-d|images
+2026-06-08 08:28:22 INFO 抓取成功: TZ|now 7-d|images (100条)
+2026-06-08 08:28:25 INFO [24/25] TZ|now 7-d|froogle
+2026-06-08 08:28:31 WARNING 换代理重试 (2/3): TZ|now 7-d|froogle
+2026-06-08 08:28:31 INFO 换代理重建Context: socks5://47.90.224.62:59804
+2026-06-08 08:29:33 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 08:29:33 WARNING 换代理重试 (3/3): TZ|now 7-d|froogle
+2026-06-08 08:29:33 INFO 换代理重建Context: socks5://47.90.224.62:57860
+2026-06-08 08:29:58 INFO 截图失败，已忽略:TimeoutError:Page.screenshot: Timeout 10000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+
+2026-06-08 08:29:58 ERROR TZ|now 7-d|froogle 换代理3次仍未抓到数据
+2026-06-08 08:29:58 ERROR 单账号最终失败:TZ|now 7-d|froogle
+2026-06-08 08:30:01 INFO [25/25] TZ|now 7-d|youtube
+2026-06-08 08:30:10 INFO 抓取成功: TZ|now 7-d|youtube (100条)
+2026-06-08 08:30:13 INFO 本轮账号统计: 处理=25, 成功=16, 失败=9, 移交=0, 接手重试=0, 重试成功=0, 重试失败=0
+2026-06-08 08:35:14 INFO Cookie更新开始: socks5://47.85.101.170:44771
+2026-06-08 08:36:09 INFO Cookie更新成功
+2026-06-08 08:40:14 INFO Cookie更新开始: socks5://47.90.224.62:58500
+2026-06-08 08:40:52 INFO Cookie更新成功
+2026-06-08 08:45:14 INFO Cookie更新开始: socks5://47.90.224.62:45575
+2026-06-08 08:46:14 ERROR Cookie更新异常:TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:46:14 WARNING Cookie更新失败，换代理重试
+2026-06-08 08:46:14 INFO Cookie更新换代理: socks5://47.85.101.170:59226
+2026-06-08 08:47:14 ERROR Cookie更新异常:TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:47:15 ERROR Cookie更新失败
+2026-06-08 08:50:14 INFO Cookie更新开始: socks5://47.85.101.170:46674
+2026-06-08 08:51:14 ERROR Cookie更新异常:TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:51:14 WARNING Cookie更新失败，换代理重试
+2026-06-08 08:51:14 INFO Cookie更新换代理: socks5://47.90.224.62:52974
+2026-06-08 08:52:14 ERROR Cookie更新异常:TimeoutError: Timeout 60000ms exceeded while waiting for event "response"
+2026-06-08 08:52:14 ERROR Cookie更新失败

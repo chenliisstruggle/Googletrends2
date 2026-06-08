@@ -1,13 +1,13 @@
 import requests
 
-#接口地址
+# 接口地址
 UPLOAD_URL = "http://114.242.31.29:8089/api/upload" 
 # 内网:"http://192.168.88.253:8089/api/upload"
 
-#全局计数器：记录总共上传成功多少次
+# 全局计数器：记录总共上传成功多少次
 upload_success_count = 0
 
-#固定key
+# 固定 key
 UPLOAD_KEY = "20fc22c7f77b965ea8aaa6dab50347aa"
 
 def upload_data(records, logger=None):
@@ -28,10 +28,10 @@ def upload_data(records, logger=None):
         # 包装格式
         payload = {"key": UPLOAD_KEY, "value": records}
 
-        # 标准POST JSON请求
+        # 标准 POST JSON 请求
         response = requests.post(
             url=UPLOAD_URL,
-            json=payload,  #自动转JSON + 自动加请求头
+            json=payload,  # 自动转 JSON + 自动加请求头
             timeout=30
         )
 

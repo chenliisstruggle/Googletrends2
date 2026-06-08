@@ -1,63 +1,50 @@
-"""定时调度"""
-import time
+"""共享调度辅助函数。"""
 import signal
-from datetime import datetime
+from datetime import datetime, timedelta
+
 from core.logger import app
-from core.fetcher import update_cookies
 
 running = True
 
+
 def signal_handler(*_):
+    """收到 Ctrl+C 或 SIGTERM 后，让长期循环在安全点退出。"""
     global running
     running = False
+    app.info("收到停止信号，将在安全点退出")
 
-def run_schedule(func):
+
+def install_signal_handlers():
+    """注册进程退出信号处理函数。"""
     signal.signal(signal.SIGINT, signal_handler)
-
-    now = datetime.now()
-    seconds_to_next_hour = (60 - now.minute) * 60 - now.second
-    app.info(f"[{now.strftime('%H:%M:%S')}]等待整点({60-now.minute}分{60-now.second}秒)...")
-    wait_with_cookie_update(seconds_to_next_hour)
-
-    while running:
-        now = datetime.now()
-        app.info(f"[{now.strftime('%Y-%m-%d %H:%M:%S')}]开始执行")
-        func()
-        app.info(f"[{datetime.now().strftime('%H:%M:%S')}]完成,等待下一整点...")
-
-        now = datetime.now()
-        seconds_to_next_hour = (60 - now.minute) * 60 - now.second
-        wait_with_cookie_update(seconds_to_next_hour)
+    try:
+        signal.signal(signal.SIGTERM, signal_handler)
+    except AttributeError:
+        pass
 
 
-def wait_with_cookie_update(total_seconds):
+def is_running():
+    """返回爬虫是否应该继续运行。"""
+    return running
+
+
+def seconds_until_next_hour(now=None, allow_current_hour=True):
     """
-    等待期间：
-    - 每秒检测 Ctrl+C
-    - 每5分钟执行 update_cookie()
-    - 精确等待，不累计漂移
+    计算距离下一个整点还有多少秒。
+
+    如果 allow_current_hour 为 True，且当前时间正好是 HH:00:00，
+    返回 0，让本轮可以立即在整点开始。
     """
+    now = now or datetime.now()
+    current_hour = now.replace(minute=0, second=0, microsecond=0)
+    if allow_current_hour and now == current_hour:
+        return 0.0
 
-    start_time = time.time()
-    next_cookie_update = start_time + 300
-    end_time = start_time + total_seconds
-
-    while running:
-        now = time.time()
-        # 到达结束时间
-        if now >= end_time:
-            break
-        # 每5分钟更新一次cookie
-        if now >= next_cookie_update:
-            try:
-                update_cookies()
-            except Exception as e:
-                app.exception(e)
-            # 下一次更新时间
-            next_cookie_update += 300
-        # 剩余时间不足1秒时精准sleep
-        sleep_time = min(1, end_time - now)
-        if sleep_time > 0:
-            time.sleep(sleep_time)
+    target = current_hour + timedelta(hours=1)
+    return max(0.0, (target - now).total_seconds())
 
 
+def next_hour_at(now=None):
+    """返回当前时间之后的下一个严格整点。"""
+    now = now or datetime.now()
+    return now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)

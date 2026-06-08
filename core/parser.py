@@ -25,7 +25,7 @@ def parse(text):
     if idx == -1:
         return None
 
-    # 提取标记后的JSON字符串（在第一对引号之间）
+    # 提取标记后的 JSON 字符串（在第一对引号之间）
     search_start = idx + len(marker)
     i = search_start
     start = end = -1
@@ -49,7 +49,7 @@ def parse(text):
     if len(data_str) < 50:
         return None
 
-    #解析JSON
+    # 解析 JSON
     try:
         layer1 = json.loads(data_str)
     except json.JSONDecodeError:
@@ -61,7 +61,7 @@ def parse(text):
     if not isinstance(layer1, list) or not layer1:
         return None
 
-    #层层剥开: layer1 = [[["", [topSearches], [risingSearches]]]]
+    # 层层剥开: layer1 = [[["", [topSearches], [risingSearches]]]]
     try:
         inner = layer1[0][0]
         # inner = ["", [topSearches], [risingSearches]]
