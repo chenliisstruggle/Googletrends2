@@ -91,7 +91,7 @@ async def load_cookies_async(context, account_name, logger=None):
         return False
 
 
-async def export_cookies_async(context, account_name=None, logger=None, quiet_success=False):
+async def export_cookies_async(context, account_name=None, logger=None):
     """把当前 Context 的 Cookie 导出到账号 Cookie 文件。"""
     if logger is None:
         from core.logger import app as logger
@@ -107,8 +107,6 @@ async def export_cookies_async(context, account_name=None, logger=None, quiet_su
         with cookie_path.open("w", encoding="utf-8") as f:
             json.dump(cookies, f, indent=2, ensure_ascii=False)
 
-        if not quiet_success:
-            logger.info(f"Cookie导出成功:{cookie_path}({len(cookies)}条)")
         return True
     except Exception as exc:
         logger.error(f"Cookie导出失败:{type(exc).__name__}: {exc}")
@@ -166,16 +164,16 @@ async def fetch_with_page_async(context, page, url, retries=2, logger=None, acco
                     logger,
                 )
 
-            await export_cookies_async(
+            cookie_updated = await export_cookies_async(
                 context,
                 account_name=account_name,
                 logger=logger,
-                quiet_success=True,
             )
+            if cookie_updated:
+                logger.info("Cookie更新成功")
 
             if ")]}'" in response_text:
                 return response_text
-
             logger.error("fXqlme响应格式异常，缺少)]}'前缀")
 
         except TargetClosedError as exc:
@@ -234,7 +232,6 @@ async def refresh_account_cookies_async(context, page, account_name, logger):
                 context,
                 account_name=account_name,
                 logger=logger,
-                quiet_success=True,
             )
             if export_ok:
                 await _print_cookie_plaintext(context, account_name, "cookie_update_context_success")

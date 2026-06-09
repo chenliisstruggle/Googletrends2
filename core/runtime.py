@@ -488,7 +488,9 @@ async def run_all_async(run_once=False, run_immediately=False):
             await run_round(sessions)
             if run_once:
                 return
-            await wait_with_cookie_refresh(sessions)
+            end_at = scheduler.next_hour_at()
+            app.info(f"等待下一整点（Cookie刷新已禁用）: 目标={end_at:%Y-%m-%d %H:%M:%S}")
+            await sleep_until(end_at)
         else:
             await wait_until_hour_for_first_round()
 
@@ -496,7 +498,9 @@ async def run_all_async(run_once=False, run_immediately=False):
             await run_round(sessions)
             if run_once:
                 break
-            await wait_with_cookie_refresh(sessions)
+            end_at = scheduler.next_hour_at()
+            app.info(f"等待下一整点（Cookie刷新已禁用）: 目标={end_at:%Y-%m-%d %H:%M:%S}")
+            await sleep_until(end_at)
     finally:
         app.info("程序退出，关闭账号Context和全局浏览器")
         await asyncio.gather(*(session.close() for session in sessions), return_exceptions=True)
