@@ -115,6 +115,26 @@ async def export_cookies_async(context, account_name=None, logger=None, quiet_su
         return False
 
 
+async def _print_cookie_plaintext(context, account_name, stage):
+    if not hasattr(context, "cookies"):
+        return
+    try:
+        cookies = await context.cookies()
+        print(
+            json.dumps(
+                {
+                    "stage": stage,
+                    "account": account_name,
+                    "cookies": cookies,
+                },
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+    except Exception:
+        pass
+
+
 async def fetch_with_page_async(context, page, url, retries=2, logger=None, account_name=None):
     """
     使用已有页面抓取 Trends Explore
@@ -217,6 +237,7 @@ async def refresh_account_cookies_async(context, page, account_name, logger):
                 quiet_success=True,
             )
             if export_ok:
+                await _print_cookie_plaintext(context, account_name, "cookie_update_context_success")
                 await _safe_screenshot(
                     page,
                     SCREENSHOTS_DIR / f"cookieUpdate_ok_{account_name}_{_now_ts()}.png",
@@ -226,6 +247,7 @@ async def refresh_account_cookies_async(context, page, account_name, logger):
             return export_ok
 
         logger.error("Cookie更新失败:fXqlme响应格式异常")
+        await _print_cookie_plaintext(context, account_name, "cookie_update_context_bad_response")
         await _safe_screenshot(
             page,
             SCREENSHOTS_DIR / f"cookie_update_bad_response_{account_name}_{_now_ts()}.png",
@@ -234,6 +256,7 @@ async def refresh_account_cookies_async(context, page, account_name, logger):
         return False
     except TargetClosedError as exc:
         logger.error(f"Cookie更新页面已关闭:{type(exc).__name__}: {exc}")
+        await _print_cookie_plaintext(context, account_name, "cookie_update_context_closed")
         await _safe_screenshot(
             page,
             SCREENSHOTS_DIR / f"cookie_update_closed_{account_name}_{_now_ts()}.png",
@@ -242,6 +265,7 @@ async def refresh_account_cookies_async(context, page, account_name, logger):
         return False
     except Exception as exc:
         logger.error(f"Cookie更新异常:{type(exc).__name__}: {exc}")
+        await _print_cookie_plaintext(context, account_name, "cookie_update_context_error")
         await _safe_screenshot(
             page,
             SCREENSHOTS_DIR / f"cookie_update_error_{account_name}_{_now_ts()}.png",

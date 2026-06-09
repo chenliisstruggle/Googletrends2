@@ -72,6 +72,8 @@ class AccountSession:
         self.logger.info(f"{reason}: {proxy_text}")
 
         context, page = await create_new_context_async(self.browser, self.proxy)
+        if reason.startswith("Cookie更新"):
+            await self._print_cookie_file()
         await load_cookies_async(context, self.name, logger=self.logger)
 
         self.context = context
@@ -111,6 +113,26 @@ class AccountSession:
         """程序退出时关闭本账号 Page/Context。"""
         await self.close_context()
         self.online = False
+
+    async def _print_cookie_file(self):
+        cookie_file = self.config.get("cookies") or f"cookies/{self.name}.json"
+        try:
+            with Path(cookie_file).open("r", encoding="utf-8") as f:
+                cookies = json.load(f)
+            print(
+                json.dumps(
+                    {
+                        "stage": "cookie_update_file_before_load",
+                        "account": self.name,
+                        "cookie_file": cookie_file,
+                        "cookies": cookies,
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+        except Exception:
+            pass
 
     async def _close_pair(self, context, page):
         try:
