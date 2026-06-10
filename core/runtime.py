@@ -72,8 +72,6 @@ class AccountSession:
         self.logger.info(f"{reason}: {proxy_text}")
 
         context, page = await create_new_context_async(self.browser, self.proxy)
-        if reason.startswith("Cookie更新"):
-            await self._print_cookie_file()
         await load_cookies_async(context, self.name, logger=self.logger)
 
         self.context = context
@@ -113,26 +111,6 @@ class AccountSession:
         """程序退出时关闭本账号 Page/Context。"""
         await self.close_context()
         self.online = False
-
-    async def _print_cookie_file(self):
-        cookie_file = self.config.get("cookies") or f"cookies/{self.name}.json"
-        try:
-            with Path(cookie_file).open("r", encoding="utf-8") as f:
-                cookies = json.load(f)
-            print(
-                json.dumps(
-                    {
-                        "stage": "cookie_update_file_before_load",
-                        "account": self.name,
-                        "cookie_file": cookie_file,
-                        "cookies": cookies,
-                    },
-                    ensure_ascii=False,
-                ),
-                flush=True,
-            )
-        except Exception:
-            pass
 
     async def _close_pair(self, context, page):
         try:
@@ -206,10 +184,10 @@ async def process_combo(session, combo, account_stats):
             try:
                 record_count = await save_and_upload(combo, data, session.logger)
                 account_stats.success += 1
-                session.logger.info(f"抓取成功: {geo}|{date}|{gprop} ({record_count}条)")
+                session.logger.info(f"抓取成功:{geo}|{date}|{gprop}({record_count}条)")
                 return True
             except Exception as exc:
-                session.logger.error(f"保存异常: {type(exc).__name__}: {exc}")
+                session.logger.error(f"保存异常:{type(exc).__name__}: {exc}")
 
         if attempt < INTERNAL_RETRIES_PER_ACCOUNT:
             session.logger.warning(
@@ -244,9 +222,9 @@ async def save_and_upload(combo, data, logger):
     # from reporter.uploader import upload_data
     # upload_ok, _ = await asyncio.to_thread(upload_data, records, logger)
     # if upload_ok:
-    #     logger.info(f"上报成功: {geo}|{date}|{gprop} ({len(records)}条)")
+    #     logger.info(f"上报成功:{geo}|{date}|{gprop}({len(records)}条)")
     # else:
-    #     logger.warning(f"上报失败或无数据: {geo}|{date}|{gprop}")
+    #     logger.warning(f"上报失败或无数据:{geo}|{date}|{gprop}")
     return len(records)
 
 
@@ -386,13 +364,13 @@ async def run_round(sessions):
 
     for result in account_results:
         if isinstance(result, Exception):
-            app.error(f"账号任务异常: {type(result).__name__}: {result}")
+            app.error(f"账号任务异常:{type(result).__name__}: {result}")
 
     for item in await retry_queue.remaining():
         system_stats.final_failed.add(item.combo)
         system_stats.retry_failed += 1
         geo, date, gprop = item.combo
-        app.error(f"未被其它账号重试，最终失败: {geo}|{date}|{gprop}")
+        app.error(f"未被其它账号重试，最终失败:{geo}|{date}|{gprop}")
 
     for session in active_sessions:
         log_account_round_stats(session, stats_by_account[session.name])
@@ -425,7 +403,7 @@ async def wait_until_hour_for_first_round():
 
 
 async def wait_with_cookie_refresh(sessions):
-    """等待下一整点，并在等待阶段每 5 分钟更新一次 Cookie。"""
+    """等待下一整点，并按配置间隔更新 Cookie。"""
     end_at = scheduler.next_hour_at()
     next_refresh_at = datetime.now().timestamp() + COOKIE_REFRESH_INTERVAL_SECONDS
     app.info(f"等待下一整点: 目标={end_at:%Y-%m-%d %H:%M:%S}")
@@ -488,9 +466,7 @@ async def run_all_async(run_once=False, run_immediately=False):
             await run_round(sessions)
             if run_once:
                 return
-            end_at = scheduler.next_hour_at()
-            app.info(f"等待下一整点（Cookie刷新已禁用）: 目标={end_at:%Y-%m-%d %H:%M:%S}")
-            await sleep_until(end_at)
+            await wait_with_cookie_refresh(sessions)
         else:
             await wait_until_hour_for_first_round()
 
@@ -498,9 +474,7 @@ async def run_all_async(run_once=False, run_immediately=False):
             await run_round(sessions)
             if run_once:
                 break
-            end_at = scheduler.next_hour_at()
-            app.info(f"等待下一整点（Cookie刷新已禁用）: 目标={end_at:%Y-%m-%d %H:%M:%S}")
-            await sleep_until(end_at)
+            await wait_with_cookie_refresh(sessions)
     finally:
         app.info("程序退出，关闭账号Context和全局浏览器")
         await asyncio.gather(*(session.close() for session in sessions), return_exceptions=True)

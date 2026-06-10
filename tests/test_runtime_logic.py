@@ -104,8 +104,8 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(scheduler.seconds_until_next_hour(now), 299)
 
     def test_cookie_refresh_window_boundary(self):
-        self.assertTrue(runtime.can_refresh_cookies(300))
-        self.assertFalse(runtime.can_refresh_cookies(299.99))
+        self.assertTrue(runtime.can_refresh_cookies(runtime.STOP_REFRESH_BEFORE_HOUR_SECONDS))
+        self.assertFalse(runtime.can_refresh_cookies(runtime.STOP_REFRESH_BEFORE_HOUR_SECONDS - 0.01))
 
     def test_schedule_now_runs_immediately_and_keeps_looping(self):
         self.assertEqual(
@@ -119,7 +119,7 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             (True, True),
         )
 
-    async def test_wait_cookie_refresh_every_5_minutes_until_final_window(self):
+    async def test_wait_cookie_refresh_until_final_window(self):
         start = datetime(2026, 6, 6, 9, 8, 0)
         end_at = datetime(2026, 6, 6, 10, 0, 0)
         clock = {"now": start}
@@ -157,7 +157,12 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             [call.strftime("%H:%M") for call in refresh_calls],
             ["09:13", "09:18", "09:23", "09:28", "09:33", "09:38", "09:43", "09:48", "09:53"],
         )
-        self.assertTrue(all((end_at - call).total_seconds() >= 300 for call in refresh_calls))
+        self.assertTrue(
+            all(
+                (end_at - call).total_seconds() >= runtime.STOP_REFRESH_BEFORE_HOUR_SECONDS
+                for call in refresh_calls
+            )
+        )
 
     def test_distribute_25_combinations_evenly(self):
         sessions = [_Session("A"), _Session("B"), _Session("C")]
