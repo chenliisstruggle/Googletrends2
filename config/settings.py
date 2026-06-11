@@ -44,6 +44,6 @@ timeout = 60_000  # 页面加载超时（毫秒）
 # 账号配置
 accounts = [
     {"name": "account_1", "cookies": "cookies/account_1.json"},
-    # {"name": "account_2", "cookies": "cookies/account_2.json"},
+    {"name": "account_2", "cookies": "cookies/account_2.json"},
     # {"name": "account_3", "cookies": "cookies/account_3.json"},
 ]

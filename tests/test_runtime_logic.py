@@ -22,9 +22,19 @@ class _Session:
     def __init__(self, name):
         self.name = name
         self.logger = _NullLogger()
+        self.online = True
+        self.disabled = False
+        self.disabled_reason = None
 
     async def ensure_ready(self):
+        if self.disabled:
+            return False
         return True
+
+    async def mark_login_lost(self, scene):
+        self.disabled = True
+        self.disabled_reason = scene
+        self.online = False
 
 
 class _RefreshSession:
@@ -61,11 +71,26 @@ class _ExpectResponse:
         return False
 
 
+class _AvatarLocator:
+    def __init__(self, visible=True):
+        self.visible = visible
+
+    def first(self):
+        return self
+
+    async def count(self):
+        return 1 if self.visible else 0
+
+    async def is_visible(self, timeout=None):
+        return self.visible
+
+
 class _CookieCheckPage:
-    def __init__(self, response_text=")]}'\n[]", fail=False):
+    def __init__(self, response_text=")]}'\n[]", fail=False, logged_in=True):
         self.urls = []
         self.response_text = response_text
         self.fail = fail
+        self.logged_in = logged_in
         self.closed = False
 
     def expect_response(self, *_args, **_kwargs):
@@ -73,8 +98,19 @@ class _CookieCheckPage:
             raise TimeoutError("no fXqlme")
         return _ExpectResponse(_Response(self.response_text))
 
+    async def wait_for_response(self, *_args, **_kwargs):
+        if self.fail:
+            raise TimeoutError("no fXqlme")
+        return _Response(self.response_text)
+
+    def locator(self, *_args, **_kwargs):
+        return _AvatarLocator(self.logged_in)
+
     async def goto(self, url, timeout=None, wait_until=None):
         self.urls.append(url)
+
+    async def wait_for_timeout(self, _timeout):
+        pass
 
     async def screenshot(self, **_kwargs):
         pass
@@ -346,6 +382,96 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             fetcher.asyncio.sleep = original_sleep
 
         self.assertFalse(ok)
+
+    async def test_refresh_account_cookies_async_raises_when_login_avatar_missing(self):
+        page = _CookieCheckPage(logged_in=False)
+        original_sleep = fetcher.asyncio.sleep
+
+        async def fake_sleep(_seconds):
+            pass
+
+        fetcher.asyncio.sleep = fake_sleep
+        try:
+            with self.assertRaises(fetcher.AccountLoggedOutError) as caught:
+                await fetcher.refresh_account_cookies_async(object(), page, "account_1", _NullLogger())
+        finally:
+            fetcher.asyncio.sleep = original_sleep
+
+        self.assertEqual(caught.exception.scene, "cookie_update")
+
+    async def test_account_cookie_refresh_marks_session_disabled_when_login_lost(self):
+        session = runtime.AccountSession(object(), {"name": "account_1"})
+
+        async def fake_refresh(_context, _page, _name, _logger):
+            raise fetcher.AccountLoggedOutError("cookie_update")
+
+        async def fake_create_context(_browser, _proxy):
+            return _CloseableContext("context"), _CookieCheckPage()
+
+        async def fake_load_cookies(_context, _name, logger=None):
+            return True
+
+        original_refresh = runtime.refresh_account_cookies_async
+        original_fetch_proxy = runtime.fetch_proxy
+        original_create_context = runtime.create_new_context_async
+        original_load_cookies = runtime.load_cookies_async
+        runtime.refresh_account_cookies_async = fake_refresh
+        runtime.fetch_proxy = lambda: {"server": "socks5://candidate:1080"}
+        runtime.create_new_context_async = fake_create_context
+        runtime.load_cookies_async = fake_load_cookies
+        session.online = True
+        try:
+            ok = await session.refresh_cookies()
+        finally:
+            runtime.refresh_account_cookies_async = original_refresh
+            runtime.fetch_proxy = original_fetch_proxy
+            runtime.create_new_context_async = original_create_context
+            runtime.load_cookies_async = original_load_cookies
+
+        self.assertFalse(ok)
+        self.assertTrue(session.disabled)
+        self.assertFalse(session.online)
+        self.assertEqual(session.disabled_reason, "login_lost")
+
+    async def test_primary_tasks_stop_and_handoff_remaining_when_login_lost(self):
+        combos = [
+            ("US", "now 7-d", "web"),
+            ("MX", "now 7-d", "web"),
+            ("ZA", "now 7-d", "web"),
+        ]
+        session = _Session("A")
+        account_stats = runtime.AccountRoundStats("A")
+        system_stats = runtime.SystemRoundStats(total_combos=len(combos))
+        retry_queue = runtime.FailedRetryQueue()
+
+        async def fake_process_combo(_session, _combo, _stats):
+            _stats.processed += 1
+            raise fetcher.AccountLoggedOutError("fetch")
+
+        original_process_combo = runtime.process_combo
+        original_uniform = runtime.random.uniform
+        runtime.process_combo = fake_process_combo
+        runtime.random.uniform = lambda *_args: 0
+        try:
+            await runtime.run_primary_tasks(
+                session,
+                combos,
+                account_stats,
+                system_stats,
+                True,
+                retry_queue,
+            )
+        finally:
+            runtime.process_combo = original_process_combo
+            runtime.random.uniform = original_uniform
+
+        remaining = await retry_queue.remaining()
+        self.assertTrue(session.disabled)
+        self.assertEqual(account_stats.processed, 1)
+        self.assertEqual(account_stats.failed, 1)
+        self.assertEqual(account_stats.handed_off, 3)
+        self.assertEqual(system_stats.handoff_retry, 3)
+        self.assertEqual([item.combo for item in remaining], combos)
 
     async def test_account_cookie_refresh_rebuilds_each_attempt_and_closes_after_success(self):
         session = runtime.AccountSession(object(), {"name": "account_1"})

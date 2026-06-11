@@ -11,6 +11,7 @@ from config.settings import accounts, countries, dates, gprops
 from config.settings import proxy as fallback_proxy
 from core import scheduler
 from core.fetcher import (
+    AccountLoggedOutError,
     build_url,
     create_new_context_async,
     fetch_with_page_async,
@@ -47,14 +48,20 @@ class AccountSession:
         self.page = None
         self.proxy = None
         self.online = False
+        self.disabled = False
+        self.disabled_reason = None
 
     async def start(self):
         """标记账号可用；Context 在抓取或 Cookie 更新开始时再创建。"""
+        if self.disabled:
+            return False
         self.online = True
         return True
 
     async def ensure_ready(self):
         """确认账号是否可参与本轮任务。"""
+        if self.disabled:
+            return False
         if self.online:
             return True
         return await self.start()
@@ -95,6 +102,9 @@ class AccountSession:
 
             self.logger.error("Cookie更新失败")
             return False
+        except AccountLoggedOutError as exc:
+            await self.mark_login_lost(exc.scene)
+            return False
         except Exception as exc:
             self.logger.error(f"Cookie更新异常: {type(exc).__name__}: {exc}")
             return False
@@ -111,6 +121,17 @@ class AccountSession:
         """程序退出时关闭本账号 Page/Context。"""
         await self.close_context()
         self.online = False
+
+    async def mark_login_lost(self, scene):
+        if not self.disabled:
+            if scene == "cookie_update":
+                self.logger.error(f"账号已掉登录，停止本账号后续Cookie更新：{self.name}")
+            else:
+                self.logger.error(f"账号已掉登录，停止本账号后续抓取：{self.name}")
+        self.disabled = True
+        self.disabled_reason = "login_lost"
+        self.online = False
+        await self.close_context()
 
     async def _close_pair(self, context, page):
         try:
@@ -175,6 +196,8 @@ async def process_combo(session, combo, account_stats):
         try:
             raw = await fetch_data_async(session, url)
             data = parse(raw) if raw else None
+        except AccountLoggedOutError:
+            raise
         except Exception as exc:
             raw = None
             data = None
@@ -194,11 +217,11 @@ async def process_combo(session, combo, account_stats):
                 f"换代理重试 ({attempt + 1}/{INTERNAL_RETRIES_PER_ACCOUNT}): {geo}|{date}|{gprop}"
             )
             await session.rebuild_context("换代理重建Context")
-            await asyncio.sleep(random.uniform(2.0, 4.0))
+            await asyncio.sleep(random.uniform(1.5, 3.0))
 
     account_stats.failed += 1
     session.logger.error(
-        f"{geo}|{date}|{gprop} 换代理{INTERNAL_RETRIES_PER_ACCOUNT}次仍未抓到数据"
+        f"{geo}|{date}|{gprop}换代理{INTERNAL_RETRIES_PER_ACCOUNT}次仍未抓到数据"
     )
     return False
 
@@ -235,10 +258,21 @@ async def run_primary_tasks(session, combinations, stats, system_stats, retry_en
     for idx, combo in enumerate(combinations, 1):
         if not scheduler.is_running():
             break
+        if getattr(session, "disabled", False) or not getattr(session, "online", True):
+            break
 
         geo, date, gprop = combo
         session.logger.info(f"[{idx}/{total}] {geo}|{date}|{gprop}")
-        ok = await process_combo(session, combo, stats)
+        stop_after_current = False
+        try:
+            ok = await process_combo(session, combo, stats)
+        except AccountLoggedOutError as exc:
+            ok = False
+            stop_after_current = True
+            stats.failed += 1
+            if hasattr(session, "mark_login_lost"):
+                await session.mark_login_lost(exc.scene)
+
         if ok:
             system_stats.final_success.add(combo)
         elif retry_enabled:
@@ -250,12 +284,29 @@ async def run_primary_tasks(session, combinations, stats, system_stats, retry_en
             system_stats.final_failed.add(combo)
             session.logger.error(f"单账号最终失败:{geo}|{date}|{gprop}")
 
-        await asyncio.sleep(random.uniform(2.0, 3.5))
+        if stop_after_current:
+            remaining = combinations[idx:]
+            if remaining:
+                if retry_enabled:
+                    for remaining_combo in remaining:
+                        await retry_queue.put(RetryItem(combo=remaining_combo, from_account=session.name))
+                    stats.handed_off += len(remaining)
+                    system_stats.handoff_retry += len(remaining)
+                    session.logger.warning(f"账号下线，剩余任务已移交:{len(remaining)}")
+                else:
+                    system_stats.final_failed.update(remaining)
+                    session.logger.error(f"账号下线，剩余任务最终失败:{len(remaining)}")
+            break
+
+        await asyncio.sleep(random.uniform(2.2, 3.8))
 
 
 async def run_retry_from_queue(session, retry_queue, all_primary_done, stats, system_stats):
     """本账号任务完成后，接手其它账号的失败组合重试一次。"""
     while scheduler.is_running():
+        if getattr(session, "disabled", False) or not getattr(session, "online", True):
+            return
+
         item = await retry_queue.get_for(session.name)
         if item is None:
             if all_primary_done.is_set():
@@ -265,9 +316,13 @@ async def run_retry_from_queue(session, retry_queue, all_primary_done, stats, sy
 
         geo, date, gprop = item.combo
         stats.retry_received += 1
-        session.logger.info(f"接手重试: {geo}|{date}|{gprop} 来源={item.from_account}")
+        session.logger.info(f"接手重试:{geo}|{date}|{gprop} 来源={item.from_account}")
         try:
             ok = await process_combo(session, item.combo, stats)
+        except AccountLoggedOutError as exc:
+            ok = False
+            if hasattr(session, "mark_login_lost"):
+                await session.mark_login_lost(exc.scene)
         except Exception as exc:
             ok = False
             session.logger.error(f"重试异常: {type(exc).__name__}: {exc}")
@@ -294,6 +349,7 @@ async def run_round(sessions):
             active_sessions.append(session)
 
     system_stats = SystemRoundStats(total_combos=len(combinations))
+    #定义的数据类，用于统计一轮抓取的全局结果
     if not active_sessions:
         app.error("没有可用账号，本轮跳过")
         system_stats.final_failed.update(combinations)
@@ -305,8 +361,13 @@ async def run_round(sessions):
         for session in active_sessions
     }
     retry_enabled = len(active_sessions) > 1
+    #是否启用跨账号重试机制；只有当在线账号数>1时才启用（比如2个账号互相接手对方的失败任务）。如果只有1个账号，重试没意义，直接标记失败。
     retry_queue = FailedRetryQueue()
+    #创建一个跨账号共享的失败任务队列。当某个账号抓取失败时，把任务扔进这个队列，等待其它账号取走重试。FailedRetryQueue是线程安全的异步队列
     all_primary_done = asyncio.Event()
+    '''
+    一个信号事件，用于标记"所有账号的第一轮任务是否已完成"。初始为unset状态，当done_count>=len(active_sessions) 时set。它用来通知重试worker："主任务全跑完了，可以来取队列里的失败任务了"。
+    '''
     done_count = 0
     done_lock = asyncio.Lock()
 
@@ -335,7 +396,7 @@ async def run_round(sessions):
             finally:
                 await mark_primary_done()
 
-            if retry_enabled:
+            if retry_enabled and not getattr(session, "disabled", False):
                 await run_retry_from_queue(
                     session,
                     retry_queue,

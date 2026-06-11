@@ -17,6 +17,40 @@ PROFILE_DIR = "./playwright_profile"
 SAVE_SUCCESS_SCREENSHOTS = True
 
 COOKIE_CHECK_URL = "https://trends.google.com/explore?geo=Worldwide&hl=en&date=now%207-d&gprop=news"
+AVATAR_SELECTOR = (
+    'a[href*="SignOutOptions"], '
+    'button[href*="SignOutOptions"], '
+    'a[aria-label^="Google Account"], '
+    'button[aria-label^="Google Account"], '
+    'a[aria-label*="Google Account:"], '
+    'button[aria-label*="Google Account:"], '
+    'img.gbii[src*="googleusercontent"], '
+    'img.gbii[src*="lh3.google"]'
+)
+
+AVATAR_DETECT_SCRIPT = """
+() => {
+    const selectors = [
+        'a[href*="SignOutOptions"]',
+        'button[href*="SignOutOptions"]',
+        'a[aria-label^="Google Account"]',
+        'button[aria-label^="Google Account"]',
+        'a[aria-label*="Google Account:"]',
+        'button[aria-label*="Google Account:"]',
+        'img.gbii[src*="googleusercontent"]',
+        'img.gbii[src*="lh3.google"]'
+    ];
+    return selectors.some((selector) => document.querySelector(selector));
+}
+"""
+
+
+class AccountLoggedOutError(Exception):
+    """当前账号页面未检测到登录头像。"""
+
+    def __init__(self, scene):
+        self.scene = scene
+        super().__init__(scene)
 
 
 def _now_ts():
@@ -113,10 +147,48 @@ async def export_cookies_async(context, account_name=None, logger=None):
         return False
 
 
+async def has_login_avatar_async(page):
+    """用右上角账号头像入口判断当前页面是否处于登录状态。"""
+    try:
+        await page.wait_for_timeout(1000)
+    except Exception:
+        pass
+
+    try:
+        if await page.evaluate(AVATAR_DETECT_SCRIPT):
+            return True
+    except Exception:
+        pass
+
+    try:
+        return await page.locator(AVATAR_SELECTOR).count() > 0
+    except Exception:
+        return False
+
+
+async def _wait_fxqlme_with_login_check(page, url, account_name, logger, scene):
+    async with page.expect_response(
+        lambda response: "fXqlme" in response.url and response.status == 200,
+        timeout=timeout,
+    ) as response_info:
+        await page.goto(url, timeout=timeout, wait_until="domcontentloaded")
+        await asyncio.sleep(random.uniform(1.5, 2.5))
+
+        if not await has_login_avatar_async(page):
+            await _safe_screenshot(
+                page,
+                SCREENSHOTS_DIR / f"login_lost_{account_name or 'unknown'}_{scene}_{_now_ts()}.png",
+                logger,
+            )
+            raise AccountLoggedOutError(scene)
+
+    return await response_info.value
+
+
 async def fetch_with_page_async(context, page, url, retries=2, logger=None, account_name=None):
     """
     使用已有页面抓取 Trends Explore
-    用 expect_response 等待 fXqlme 接口响应，再返回原始文本。
+    先监听 fXqlme 接口响应，再检查页面登录头像，最后返回原始文本。
     """
     if logger is None:
         from core.logger import app as logger
@@ -127,14 +199,13 @@ async def fetch_with_page_async(context, page, url, retries=2, logger=None, acco
 
     for attempt in range(1, retries + 1):
         try:
-            async with page.expect_response(
-                lambda response: "fXqlme" in response.url and response.status == 200,
-                timeout=timeout,
-            ) as response_info:
-                await page.goto(url, timeout=timeout, wait_until="domcontentloaded")
-                await asyncio.sleep(random.uniform(1.5, 2.5))
-
-            response = await response_info.value
+            response = await _wait_fxqlme_with_login_check(
+                page,
+                url,
+                account_name,
+                logger,
+                "fetch",
+            )
             response_text = await response.text()
 
             if SAVE_SUCCESS_SCREENSHOTS:
@@ -156,6 +227,8 @@ async def fetch_with_page_async(context, page, url, retries=2, logger=None, acco
                 return response_text
             logger.error("fXqlme响应格式异常，缺少)]}'前缀")
 
+        except AccountLoggedOutError:
+            raise
         except TargetClosedError as exc:
             logger.warning(f"页面或Context已关闭 ({attempt}/{retries}): {type(exc).__name__}: {exc}")
             await _safe_screenshot(
@@ -198,14 +271,13 @@ async def refresh_account_cookies_async(context, page, account_name, logger):
         TargetClosedError = tuple()
 
     try:
-        async with page.expect_response(
-            lambda response: "fXqlme" in response.url and response.status == 200,
-            timeout=timeout,
-        ) as response_info:
-            await page.goto(COOKIE_CHECK_URL, timeout=timeout, wait_until="domcontentloaded")
-            await asyncio.sleep(random.uniform(1.5, 2.5))
-
-        response = await response_info.value
+        response = await _wait_fxqlme_with_login_check(
+            page,
+            COOKIE_CHECK_URL,
+            account_name,
+            logger,
+            "cookie_update",
+        )
         response_text = await response.text()
         if ")]}'" in response_text:
             export_ok = await export_cookies_async(
@@ -229,6 +301,8 @@ async def refresh_account_cookies_async(context, page, account_name, logger):
             logger,
         )
         return False
+    except AccountLoggedOutError:
+        raise
     except TargetClosedError as exc:
         logger.error(f"Cookie更新页面已关闭:{type(exc).__name__}: {exc}")
         await _safe_screenshot(
