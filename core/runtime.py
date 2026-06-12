@@ -447,13 +447,13 @@ async def run_round(sessions):
     final_failed = len(system_stats.final_failed)
     app.info(
         "本轮全部抓取结束: "
-        f"耗时={elapsed}秒, 成功={final_success}, 失败={final_failed}, "
-        f"移交重试={system_stats.handoff_retry}, 重试成功={system_stats.retry_success}, "
-        f"重试失败={system_stats.retry_failed}"
+        f"耗时={elapsed}秒, 成功={final_success}, 失败={final_failed}"
     )
-    app.info(
-        f"本轮最终总结: 总数={system_stats.total_combos}, 成功={final_success}, 失败={final_failed}"
-    )
+    if system_stats.final_failed:
+        app.error("本轮失败组合:")
+        for idx, combo in enumerate(sorted(system_stats.final_failed), 1):
+            geo, date, gprop = combo
+            app.error(f"{idx}. {geo}|{date}|{gprop}")
     return system_stats, list(stats_by_account.values())
 
 
