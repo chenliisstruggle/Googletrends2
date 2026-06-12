@@ -191,7 +191,7 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(
             [call.strftime("%H:%M") for call in refresh_calls],
-            ["09:13", "09:18", "09:23", "09:28", "09:33", "09:38", "09:43", "09:48", "09:53"],
+            ["09:18", "09:28", "09:38", "09:48"],
         )
         self.assertTrue(
             all(
@@ -345,24 +345,23 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
     async def test_refresh_account_cookies_async_exports_when_fxqlme_valid(self):
         page = _CookieCheckPage(response_text=")]}'\nvalid")
         original_sleep = fetcher.asyncio.sleep
-        original_export = fetcher.export_cookies_async
         export_called = False
+
+        class FakeContext:
+            async def storage_state(self, **_kwargs):
+                nonlocal export_called
+                export_called = True
 
         async def fake_sleep(_seconds):
             pass
 
-        async def fake_export(*_args, **_kwargs):
-            nonlocal export_called
-            export_called = True
-            return True
-
         fetcher.asyncio.sleep = fake_sleep
-        fetcher.export_cookies_async = fake_export
         try:
-            ok = await fetcher.refresh_account_cookies_async(object(), page, "account_1", _NullLogger())
+            ok = await fetcher.refresh_account_cookies_async(
+                FakeContext(), page, "account_1", _NullLogger(), state_path="states/state1.json"
+            )
         finally:
             fetcher.asyncio.sleep = original_sleep
-            fetcher.export_cookies_async = original_export
 
         self.assertTrue(ok)
         self.assertEqual(page.urls, [fetcher.COOKIE_CHECK_URL])
@@ -400,25 +399,20 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(caught.exception.scene, "cookie_update")
 
     async def test_account_cookie_refresh_marks_session_disabled_when_login_lost(self):
-        session = runtime.AccountSession(object(), {"name": "account_1"})
+        session = runtime.AccountSession(object(), {"name": "account_1", "state": "states/state1.json"})
 
-        async def fake_refresh(_context, _page, _name, _logger):
+        async def fake_refresh(_context, _page, _name, _logger, **_kwargs):
             raise fetcher.AccountLoggedOutError("cookie_update")
 
-        async def fake_create_context(_browser, _proxy):
+        async def fake_create_context(_browser, _proxy, storage_state=None):
             return _CloseableContext("context"), _CookieCheckPage()
-
-        async def fake_load_cookies(_context, _name, logger=None):
-            return True
 
         original_refresh = runtime.refresh_account_cookies_async
         original_fetch_proxy = runtime.fetch_proxy
         original_create_context = runtime.create_new_context_async
-        original_load_cookies = runtime.load_cookies_async
         runtime.refresh_account_cookies_async = fake_refresh
         runtime.fetch_proxy = lambda: {"server": "socks5://candidate:1080"}
         runtime.create_new_context_async = fake_create_context
-        runtime.load_cookies_async = fake_load_cookies
         session.online = True
         try:
             ok = await session.refresh_cookies()
@@ -426,7 +420,6 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             runtime.refresh_account_cookies_async = original_refresh
             runtime.fetch_proxy = original_fetch_proxy
             runtime.create_new_context_async = original_create_context
-            runtime.load_cookies_async = original_load_cookies
 
         self.assertFalse(ok)
         self.assertTrue(session.disabled)
@@ -474,7 +467,7 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([item.combo for item in remaining], combos)
 
     async def test_account_cookie_refresh_rebuilds_each_attempt_and_closes_after_success(self):
-        session = runtime.AccountSession(object(), {"name": "account_1"})
+        session = runtime.AccountSession(object(), {"name": "account_1", "state": "states/state1.json"})
         calls = []
         created = []
         contexts = []
@@ -484,11 +477,11 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             {"server": "socks5://second:1080"},
         ]
 
-        async def fake_refresh(_context, _page, _name, _logger):
+        async def fake_refresh(_context, _page, _name, _logger, **_kwargs):
             calls.append((_context, _page))
             return len(calls) == 2
 
-        async def fake_create_context(_browser, proxy):
+        async def fake_create_context(_browser, proxy, storage_state=None):
             created.append(proxy)
             context = _CloseableContext(f"context_{len(created)}")
             page = _CookieCheckPage()
@@ -496,17 +489,12 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             pages.append(page)
             return context, page
 
-        async def fake_load_cookies(_context, _name, logger=None):
-            return True
-
         original_refresh = runtime.refresh_account_cookies_async
         original_fetch_proxy = runtime.fetch_proxy
         original_create_context = runtime.create_new_context_async
-        original_load_cookies = runtime.load_cookies_async
         runtime.refresh_account_cookies_async = fake_refresh
         runtime.fetch_proxy = lambda: proxies.pop(0)
         runtime.create_new_context_async = fake_create_context
-        runtime.load_cookies_async = fake_load_cookies
         session.online = True
         try:
             ok = await session.refresh_cookies()
@@ -514,7 +502,6 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             runtime.refresh_account_cookies_async = original_refresh
             runtime.fetch_proxy = original_fetch_proxy
             runtime.create_new_context_async = original_create_context
-            runtime.load_cookies_async = original_load_cookies
 
         self.assertTrue(ok)
         self.assertEqual(len(calls), 2)
@@ -528,33 +515,28 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(session.page)
 
     async def test_account_cookie_refresh_closes_context_when_all_attempts_fail(self):
-        session = runtime.AccountSession(object(), {"name": "account_1"})
+        session = runtime.AccountSession(object(), {"name": "account_1", "state": "states/state1.json"})
         calls = []
         contexts = []
         pages = []
 
-        async def fake_refresh(_context, _page, _name, _logger):
+        async def fake_refresh(_context, _page, _name, _logger, **_kwargs):
             calls.append((_context, _page))
             return False
 
-        async def fake_create_context(_browser, _proxy):
+        async def fake_create_context(_browser, _proxy, storage_state=None):
             context = _CloseableContext(f"context_{len(contexts) + 1}")
             page = _CookieCheckPage()
             contexts.append(context)
             pages.append(page)
             return context, page
 
-        async def fake_load_cookies(_context, _name, logger=None):
-            return True
-
         original_refresh = runtime.refresh_account_cookies_async
         original_fetch_proxy = runtime.fetch_proxy
         original_create_context = runtime.create_new_context_async
-        original_load_cookies = runtime.load_cookies_async
         runtime.refresh_account_cookies_async = fake_refresh
         runtime.fetch_proxy = lambda: {"server": "socks5://candidate:1080"}
         runtime.create_new_context_async = fake_create_context
-        runtime.load_cookies_async = fake_load_cookies
         session.online = True
         try:
             ok = await session.refresh_cookies()
@@ -562,7 +544,6 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             runtime.refresh_account_cookies_async = original_refresh
             runtime.fetch_proxy = original_fetch_proxy
             runtime.create_new_context_async = original_create_context
-            runtime.load_cookies_async = original_load_cookies
 
         self.assertFalse(ok)
         self.assertEqual(len(calls), 2)
@@ -576,23 +557,18 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         seen = {}
         original_fetch_proxy = runtime.fetch_proxy
         original_create_context = runtime.create_new_context_async
-        original_load_cookies = runtime.load_cookies_async
         original_fallback_proxy = runtime.fallback_proxy
 
         class Page:
             def is_closed(self):
                 return False
 
-        async def fake_create_context(_browser, proxy):
+        async def fake_create_context(_browser, proxy, storage_state=None):
             seen["proxy"] = proxy
             return _CloseableContext("fallback"), Page()
 
-        async def fake_load_cookies(_context, _account_name, logger=None):
-            return True
-
         runtime.fetch_proxy = lambda: None
         runtime.create_new_context_async = fake_create_context
-        runtime.load_cookies_async = fake_load_cookies
         runtime.fallback_proxy = {"server": "socks5://fallback:1080"}
         try:
             await session.rebuild_context("test")
@@ -600,7 +576,6 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             await session.close_context()
             runtime.fetch_proxy = original_fetch_proxy
             runtime.create_new_context_async = original_create_context
-            runtime.load_cookies_async = original_load_cookies
             runtime.fallback_proxy = original_fallback_proxy
 
         self.assertEqual(seen["proxy"], {"server": "socks5://fallback:1080"})

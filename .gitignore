@@ -3,4 +3,4 @@
 __pycache__/
 *.log
 logs/
-cookies/*.json
+states/*.json

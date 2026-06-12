@@ -1,6 +1,5 @@
 """CloakBrowser 异步抓取辅助函数。"""
 import asyncio
-import json
 import random
 from datetime import datetime
 from pathlib import Path
@@ -8,7 +7,6 @@ from urllib.parse import quote
 
 from cloakbrowser import launch, launch_async
 
-from config.settings import proxy as default_proxy
 from config.settings import timeout, user_agent
 
 LOGS_DIR = Path("logs")
@@ -79,10 +77,11 @@ async def launch_browser_async():
     )
 
 
-async def create_new_context_async(browser, new_proxy=None):
+async def create_new_context_async(browser, new_proxy=None, storage_state=None):
     """创建账号隔离的 Context 和页面。"""
     context = await browser.new_context(
         proxy=new_proxy,
+        storage_state=storage_state,
         user_agent=user_agent,
         viewport={"width": 1440, "height": 900},
         ignore_https_errors=True,
@@ -90,61 +89,6 @@ async def create_new_context_async(browser, new_proxy=None):
     )
     page = await context.new_page()
     return context, page
-
-
-def _cookie_file(account_name=None):
-    if account_name:
-        return Path("cookies") / f"{account_name}.json"
-    return Path("cookies.json")
-
-
-async def load_cookies_async(context, account_name, logger=None):
-    """把账号 Cookie 加载到异步 Playwright Context。"""
-    if logger is None:
-        from core.logger import app as logger
-
-    cookie_path = _cookie_file(account_name)
-    if not cookie_path.exists():
-        logger.warning(f"Cookie文件不存在: {cookie_path}")
-        return False
-
-    try:
-        with cookie_path.open("r", encoding="utf-8") as f:
-            cookies = json.load(f)
-
-        valid_samesite = {"Strict", "Lax", "None"}
-        for cookie in cookies:
-            if cookie.get("sameSite") not in valid_samesite:
-                cookie["sameSite"] = "None"
-
-        await context.add_cookies(cookies)
-        logger.debug(f"Cookie加载成功: {cookie_path} ({len(cookies)}条)")
-        return True
-    except Exception as exc:
-        logger.error(f"Cookie加载失败: {type(exc).__name__}: {exc}")
-        return False
-
-
-async def export_cookies_async(context, account_name=None, logger=None):
-    """把当前 Context 的 Cookie 导出到账号 Cookie 文件。"""
-    if logger is None:
-        from core.logger import app as logger
-
-    try:
-        cookies = await context.cookies()
-        if not cookies:
-            logger.warning("没有可导出的Cookie")
-            return False
-
-        cookie_path = _cookie_file(account_name)
-        cookie_path.parent.mkdir(parents=True, exist_ok=True)
-        with cookie_path.open("w", encoding="utf-8") as f:
-            json.dump(cookies, f, indent=2, ensure_ascii=False)
-
-        return True
-    except Exception as exc:
-        logger.error(f"Cookie导出失败:{type(exc).__name__}: {exc}")
-        return False
 
 
 async def has_login_avatar_async(page):
@@ -155,16 +99,27 @@ async def has_login_avatar_async(page):
         pass
 
     try:
+        #在浏览器里执行JS检测头像元素，避免Playwright的locator在页面结构微调后失效
         if await page.evaluate(AVATAR_DETECT_SCRIPT):
             return True
     except Exception:
         pass
-
+    '''
+    通过JavaScript在页面DOM里查找Google账号头像相关的元素：
+    SignOutOptions链接（退出登录按钮）
+    Google Account的aria-label（账号头像按钮）
+    googleusercontent的图片（Google头像图片）
+    只要找到任意一个 → 返回True（已登录）。失败则跳过（pass）。
+    '''
     try:
         return await page.locator(AVATAR_SELECTOR).count() > 0
     except Exception:
         return False
-
+    '''
+    用Playwright的Locator API做同样的检测。
+    这是第二步的备用方案：
+    如果page.evaluate失败了（比如页面跨域限制），用Playwright原生的元素选择器再试一次。
+    '''
 
 async def _wait_fxqlme_with_login_check(page, url, account_name, logger, scene):
     async with page.expect_response(
@@ -185,7 +140,7 @@ async def _wait_fxqlme_with_login_check(page, url, account_name, logger, scene):
     return await response_info.value
 
 
-async def fetch_with_page_async(context, page, url, retries=2, logger=None, account_name=None):
+async def fetch_with_page_async(context, page, url, retries=2, logger=None, account_name=None, state_path=None):
     """
     使用已有页面抓取 Trends Explore
     先监听 fXqlme 接口响应，再检查页面登录头像，最后返回原始文本。
@@ -215,13 +170,9 @@ async def fetch_with_page_async(context, page, url, retries=2, logger=None, acco
                     logger,
                 )
 
-            cookie_updated = await export_cookies_async(
-                context,
-                account_name=account_name,
-                logger=logger,
-            )
-            if cookie_updated:
-                logger.info("Cookie更新成功")
+            if state_path:
+                await context.storage_state(path=state_path)
+                logger.info("State更新成功")
 
             if ")]}'" in response_text:
                 return response_text
@@ -260,10 +211,10 @@ async def _safe_screenshot(page, path, logger):
         logger.info(f"截图失败，已忽略:{type(exc).__name__}:{exc}")
 
 
-async def refresh_account_cookies_async(context, page, account_name, logger):
+async def refresh_account_cookies_async(context, page, account_name, logger, state_path=None):
     """
     通过现有Context和页面刷新单个账号Cookie
-    用fXqlme响应判断当前Cookie是否真正可用，成功后导出Cookie
+    用fXqlme响应判断当前Cookie是否真正可用，成功后导出State
     """
     try:
         from playwright._impl._errors import TargetClosedError
@@ -280,19 +231,16 @@ async def refresh_account_cookies_async(context, page, account_name, logger):
         )
         response_text = await response.text()
         if ")]}'" in response_text:
-            export_ok = await export_cookies_async(
-                context,
-                account_name=account_name,
-                logger=logger,
-            )
-            if export_ok:
+            if state_path:
+                await context.storage_state(path=state_path)
                 await _safe_screenshot(
                     page,
                     SCREENSHOTS_DIR / f"cookieUpdate_ok_{account_name}_{_now_ts()}.png",
                     logger,
                 )
                 logger.info("Cookie更新成功")
-            return export_ok
+                return True
+            return False
 
         logger.error("Cookie更新失败:fXqlme响应格式异常")
         await _safe_screenshot(
@@ -323,7 +271,7 @@ async def refresh_account_cookies_async(context, page, account_name, logger):
 
 def _launch_browser(proxy=None):
     browser = launch(
-        headless=True,
+        headless=False,
         stealth_args=True,
         humanize=True,
         human_preset="careful",
@@ -345,20 +293,6 @@ def _launch_browser(proxy=None):
 def init_browser_for_login():
     """启动check_login.py使用的登录和导出会话。"""
     return _launch_browser()
-
-
-def init_browser(new_proxy=None):
-    """兼容旧入口使用的同步抓取初始化函数。"""
-    from core.cookie_manager import load_cookies
-    from core.logger import app
-    from core.proxy_manager import fetch_proxy
-
-    proxy_to_use = new_proxy or fetch_proxy() or default_proxy
-    proxy_text = proxy_to_use.get("server") if proxy_to_use else "无代理"
-    app.info(f"同步浏览器初始化，代理={proxy_text}")
-    browser, context, page = _launch_browser(proxy=proxy_to_use)
-    load_cookies(context)
-    return browser, context, page
 
 
 def close_browser(browser, context, page):

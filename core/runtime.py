@@ -16,7 +16,6 @@ from core.fetcher import (
     create_new_context_async,
     fetch_with_page_async,
     launch_browser_async,
-    load_cookies_async,
     refresh_account_cookies_async,
 )
 from core.logger import app, get_logger
@@ -31,9 +30,13 @@ RESULTS_DIR = DIR / "results"
 FORMATTED_DIR = DIR / "formatted"
 
 INTERNAL_RETRIES_PER_ACCOUNT = 3
-COOKIE_REFRESH_INTERVAL_SECONDS = 300
-STOP_REFRESH_BEFORE_HOUR_SECONDS = 300
+#单个账号对同一个任务的最大重试次数。失败后换代理重试，3次都失败才移交给其它账号
+COOKIE_REFRESH_INTERVAL_SECONDS = 600
+#等待整点期间，每600秒（10分钟）刷新一次Cookie，保持登录态不过期
+STOP_REFRESH_BEFORE_HOUR_SECONDS = 600
+#整点前600秒（10分钟）停止刷新 Cookie，避免刷新操作影响整点抓取的启动
 CONTEXT_CLOSE_TIMEOUT_SECONDS = 15
+#关闭浏览器Context/Page时的超时时间（秒）。防止关闭卡住导致程序阻塞
 
 
 class AccountSession:
@@ -78,8 +81,8 @@ class AccountSession:
         proxy_text = self.proxy.get("server") if self.proxy else "无代理"
         self.logger.info(f"{reason}: {proxy_text}")
 
-        context, page = await create_new_context_async(self.browser, self.proxy)
-        await load_cookies_async(context, self.name, logger=self.logger)
+        state_path = self.config.get("state")
+        context, page = await create_new_context_async(self.browser, self.proxy, storage_state=state_path)
 
         self.context = context
         self.page = page
@@ -91,13 +94,14 @@ class AccountSession:
             return False
 
         try:
+            state_path = self.config.get("state")
             await self.rebuild_context("Cookie更新开始")
-            if await refresh_account_cookies_async(self.context, self.page, self.name, self.logger):
+            if await refresh_account_cookies_async(self.context, self.page, self.name, self.logger, state_path=state_path):
                 return True
 
             self.logger.warning("Cookie更新失败，换代理重试")
             await self.rebuild_context("Cookie更新换代理")
-            if await refresh_account_cookies_async(self.context, self.page, self.name, self.logger):
+            if await refresh_account_cookies_async(self.context, self.page, self.name, self.logger, state_path=state_path):
                 return True
 
             self.logger.error("Cookie更新失败")
@@ -177,12 +181,14 @@ def resolve_run_mode(schedule=False, now=False):
 
 async def fetch_data_async(session, url):
     """用账号复用页面调用现有fXqlme抓取逻辑。"""
+    state_path = session.config.get("state")
     return await fetch_with_page_async(
         session.context,
         session.page,
         url,
         logger=session.logger,
         account_name=session.name,
+        state_path=state_path,
     )
 
 
