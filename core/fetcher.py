@@ -121,13 +121,12 @@ async def has_login_avatar_async(page):
     如果page.evaluate失败了（比如页面跨域限制），用Playwright原生的元素选择器再试一次。
     '''
 
-async def _wait_fxqlme_with_login_check(page, url, account_name, logger, scene):
+async def _wait_fxqlme_response_text(page, url, account_name, logger, scene):
     async with page.expect_response(
-        lambda response: "fXqlme" in response.url and response.status == 200,
+        lambda response: "fXqlme" in response.url,
         timeout=timeout,
     ) as response_info:
         await page.goto(url, timeout=timeout, wait_until="domcontentloaded")
-        await asyncio.sleep(random.uniform(1.5, 2.5))
 
         if not await has_login_avatar_async(page):
             await _safe_screenshot(
@@ -137,7 +136,17 @@ async def _wait_fxqlme_with_login_check(page, url, account_name, logger, scene):
             )
             raise AccountLoggedOutError(scene)
 
-    return await response_info.value
+    response = await response_info.value
+    if response.status != 200:
+        logger.warning(f"fXqlme状态异常:{response.status}")
+        return None
+
+    response_text = await response.text()
+    if ")]}'" not in response_text:
+        logger.error("fXqlme响应格式异常，缺少)]}'前缀")
+        return None
+
+    return response_text
 
 
 async def fetch_with_page_async(context, page, url, retries=2, logger=None, account_name=None, state_path=None):
@@ -154,14 +163,15 @@ async def fetch_with_page_async(context, page, url, retries=2, logger=None, acco
 
     for attempt in range(1, retries + 1):
         try:
-            response = await _wait_fxqlme_with_login_check(
+            response_text = await _wait_fxqlme_response_text(
                 page,
                 url,
                 account_name,
                 logger,
                 "fetch",
             )
-            response_text = await response.text()
+            if not response_text:
+                continue
 
             if SAVE_SUCCESS_SCREENSHOTS:
                 await _safe_screenshot(
@@ -174,9 +184,7 @@ async def fetch_with_page_async(context, page, url, retries=2, logger=None, acco
                 await context.storage_state(path=state_path)
                 logger.info("State更新成功")
 
-            if ")]}'" in response_text:
-                return response_text
-            logger.error("fXqlme响应格式异常，缺少)]}'前缀")
+            return response_text
 
         except AccountLoggedOutError:
             raise
@@ -213,8 +221,8 @@ async def _safe_screenshot(page, path, logger):
 
 async def refresh_account_cookies_async(context, page, account_name, logger, state_path=None):
     """
-    通过现有Context和页面刷新单个账号Cookie
-    用fXqlme响应判断当前Cookie是否真正可用，成功后导出State
+    通过现有Context和页面刷新单个账号State
+    用fXqlme响应判断当前登录状态是否真正可用，成功后导出State
     """
     try:
         from playwright._impl._errors import TargetClosedError
@@ -222,48 +230,39 @@ async def refresh_account_cookies_async(context, page, account_name, logger, sta
         TargetClosedError = tuple()
 
     try:
-        response = await _wait_fxqlme_with_login_check(
+        response_text = await _wait_fxqlme_response_text(
             page,
             COOKIE_CHECK_URL,
             account_name,
             logger,
             "cookie_update",
         )
-        response_text = await response.text()
-        if ")]}'" in response_text:
-            if state_path:
-                await context.storage_state(path=state_path)
-                await _safe_screenshot(
-                    page,
-                    SCREENSHOTS_DIR / f"cookieUpdate_ok_{account_name}_{_now_ts()}.png",
-                    logger,
-                )
-                logger.info("Cookie更新成功")
-                return True
-            return False
+        if response_text and state_path:
+            await context.storage_state(path=state_path)
+            logger.info("State更新成功")
+            return True
 
-        logger.error("Cookie更新失败:fXqlme响应格式异常")
         await _safe_screenshot(
             page,
-            SCREENSHOTS_DIR / f"cookie_update_bad_response_{account_name}_{_now_ts()}.png",
+            SCREENSHOTS_DIR / f"state_update_bad_response_{account_name}_{_now_ts()}.png",
             logger,
         )
         return False
     except AccountLoggedOutError:
         raise
     except TargetClosedError as exc:
-        logger.error(f"Cookie更新页面已关闭:{type(exc).__name__}: {exc}")
+        logger.error(f"State更新页面已关闭:{type(exc).__name__}: {exc}")
         await _safe_screenshot(
             page,
-            SCREENSHOTS_DIR / f"cookie_update_closed_{account_name}_{_now_ts()}.png",
+            SCREENSHOTS_DIR / f"state_update_closed_{account_name}_{_now_ts()}.png",
             logger,
         )
         return False
     except Exception as exc:
-        logger.error(f"Cookie更新异常:{type(exc).__name__}: {exc}")
+        logger.error(f"State更新异常:{type(exc).__name__}: {exc}")
         await _safe_screenshot(
             page,
-            SCREENSHOTS_DIR / f"cookie_update_error_{account_name}_{_now_ts()}.png",
+            SCREENSHOTS_DIR / f"state_update_error_{account_name}_{_now_ts()}.png",
             logger,
         )
         return False

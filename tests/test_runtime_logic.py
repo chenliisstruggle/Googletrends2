@@ -49,8 +49,9 @@ class _RefreshSession:
 
 
 class _Response:
-    def __init__(self, text):
+    def __init__(self, text, status=200):
         self._text = text
+        self.status = status
 
     async def text(self):
         return self._text
@@ -86,22 +87,23 @@ class _AvatarLocator:
 
 
 class _CookieCheckPage:
-    def __init__(self, response_text=")]}'\n[]", fail=False, logged_in=True):
+    def __init__(self, response_text=")]}'\n[]", fail=False, logged_in=True, status=200):
         self.urls = []
         self.response_text = response_text
         self.fail = fail
         self.logged_in = logged_in
+        self.status = status
         self.closed = False
 
     def expect_response(self, *_args, **_kwargs):
         if self.fail:
             raise TimeoutError("no fXqlme")
-        return _ExpectResponse(_Response(self.response_text))
+        return _ExpectResponse(_Response(self.response_text, status=self.status))
 
     async def wait_for_response(self, *_args, **_kwargs):
         if self.fail:
             raise TimeoutError("no fXqlme")
-        return _Response(self.response_text)
+        return _Response(self.response_text, status=self.status)
 
     def locator(self, *_args, **_kwargs):
         return _AvatarLocator(self.logged_in)
@@ -379,6 +381,19 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             ok = await fetcher.refresh_account_cookies_async(object(), page, "account_1", _NullLogger())
         finally:
             fetcher.asyncio.sleep = original_sleep
+
+        self.assertFalse(ok)
+
+    async def test_refresh_account_cookies_async_returns_false_when_fxqlme_status_not_200(self):
+        page = _CookieCheckPage(status=429)
+
+        class FakeContext:
+            async def storage_state(self, **_kwargs):
+                raise AssertionError("429时不应该写入State")
+
+        ok = await fetcher.refresh_account_cookies_async(
+            FakeContext(), page, "account_1", _NullLogger(), state_path="states/state1.json"
+        )
 
         self.assertFalse(ok)
 

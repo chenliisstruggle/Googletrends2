@@ -32,9 +32,9 @@ FORMATTED_DIR = DIR / "formatted"
 INTERNAL_RETRIES_PER_ACCOUNT = 3
 #单个账号对同一个任务的最大重试次数。失败后换代理重试，3次都失败才移交给其它账号
 COOKIE_REFRESH_INTERVAL_SECONDS = 600
-#等待整点期间，每600秒（10分钟）刷新一次Cookie，保持登录态不过期
+#等待整点期间，每600秒（10分钟）刷新一次State，保持登录态不过期
 STOP_REFRESH_BEFORE_HOUR_SECONDS = 600
-#整点前600秒（10分钟）停止刷新 Cookie，避免刷新操作影响整点抓取的启动
+#整点前600秒（10分钟）停止刷新 State，避免刷新操作影响整点抓取的启动
 CONTEXT_CLOSE_TIMEOUT_SECONDS = 15
 #关闭浏览器Context/Page时的超时时间（秒）。防止关闭卡住导致程序阻塞
 
@@ -55,7 +55,7 @@ class AccountSession:
         self.disabled_reason = None
 
     async def start(self):
-        """标记账号可用；Context 在抓取或 Cookie 更新开始时再创建。"""
+        """标记账号可用；Context 在抓取或 State 更新开始时再创建。"""
         if self.disabled:
             return False
         self.online = True
@@ -70,7 +70,7 @@ class AccountSession:
         return await self.start()
 
     async def rebuild_context(self, reason):
-        """先关闭旧 Page/Context，再换代理重建并加载账号 Cookie。"""
+        """先关闭旧 Page/Context，再换代理重建并加载账号 State。"""
         await self.close_context()
 
         self.proxy = await asyncio.to_thread(fetch_proxy)
@@ -89,28 +89,28 @@ class AccountSession:
         self.online = True
 
     async def refresh_cookies(self):
-        """每次独立创建 Context 更新 Cookie，结束后关闭 Page/Context。"""
+        """每次独立创建 Context 更新 State，结束后关闭 Page/Context。"""
         if not await self.ensure_ready():
             return False
 
         try:
             state_path = self.config.get("state")
-            await self.rebuild_context("Cookie更新开始")
+            await self.rebuild_context("State更新开始")
             if await refresh_account_cookies_async(self.context, self.page, self.name, self.logger, state_path=state_path):
                 return True
 
-            self.logger.warning("Cookie更新失败，换代理重试")
-            await self.rebuild_context("Cookie更新换代理")
+            self.logger.warning("State更新失败，换代理重试")
+            await self.rebuild_context("State更新换代理")
             if await refresh_account_cookies_async(self.context, self.page, self.name, self.logger, state_path=state_path):
                 return True
 
-            self.logger.error("Cookie更新失败")
+            self.logger.error("State更新失败")
             return False
         except AccountLoggedOutError as exc:
             await self.mark_login_lost(exc.scene)
             return False
         except Exception as exc:
-            self.logger.error(f"Cookie更新异常: {type(exc).__name__}: {exc}")
+            self.logger.error(f"State更新异常: {type(exc).__name__}: {exc}")
             return False
         finally:
             await self.close_context()
@@ -129,7 +129,7 @@ class AccountSession:
     async def mark_login_lost(self, scene):
         if not self.disabled:
             if scene == "cookie_update":
-                self.logger.error(f"账号已掉登录，停止本账号后续Cookie更新：{self.name}")
+                self.logger.error(f"账号已掉登录，停止本账号后续State更新：{self.name}")
             else:
                 self.logger.error(f"账号已掉登录，停止本账号后续抓取：{self.name}")
         self.disabled = True
@@ -168,7 +168,7 @@ def distribute_combinations(active_sessions, combinations):
 
 
 def can_refresh_cookies(remaining_seconds):
-    """判断距离下个整点前是否还允许启动 Cookie 更新。"""
+    """判断距离下个整点前是否还允许启动 State 更新。"""
     return remaining_seconds >= STOP_REFRESH_BEFORE_HOUR_SECONDS
 
 
@@ -470,7 +470,7 @@ async def wait_until_hour_for_first_round():
 
 
 async def wait_with_cookie_refresh(sessions):
-    """等待下一整点，并按配置间隔更新 Cookie。"""
+    """等待下一整点，并按配置间隔更新 State。"""
     end_at = scheduler.next_hour_at()
     next_refresh_at = datetime.now().timestamp() + COOKIE_REFRESH_INTERVAL_SECONDS
     app.info(f"等待下一整点: 目标={end_at:%Y-%m-%d %H:%M:%S}")
@@ -493,7 +493,7 @@ async def wait_with_cookie_refresh(sessions):
             )
             ok_count = sum(1 for result in results if result is True)
             fail_count = len(results) - ok_count
-            app.info(f"等待阶段Cookie更新结束: 成功={ok_count}, 失败={fail_count}")
+            app.info(f"等待阶段State更新结束: 成功={ok_count}, 失败={fail_count}")
             next_refresh_at += COOKIE_REFRESH_INTERVAL_SECONDS
             continue
 
