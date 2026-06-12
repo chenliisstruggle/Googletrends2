@@ -6,7 +6,7 @@ import urllib.request
 
 def fetch_proxy():
     """从代理服务获取一个新的SOCKS5代理。"""
-    api_url = "https://dvapi.rebirthproxy.com/cmapi.php?rq=distribute&user=chenli&token=ZU9FaDFadGQrQWlBV3psNVEwbDV2QT09&auth=1&geo=US&city=328365&agreement=0&timeout=10&num=1&rtype=0"
+    api_url = "https://dvapi.rebirthproxy.com/cmapi.php?rq=distribute&user=chenli&token=ZU9FaDFadGQrQWlBV3psNVEwbDV2QT09&auth=0&geo=US&city=328365&agreement=0&timeout=10&num=1&rtype=0"
     try:
         req = urllib.request.Request(
             api_url,
@@ -20,9 +20,8 @@ def fetch_proxy():
         resp = urllib.request.urlopen(req, timeout=30)
         data = json.loads(resp.read().decode())
         if data.get("errno") == 200 and data.get("data"):
-            ip = data["data"]["ip"]
-            port = data["data"]["port"]
-            return {"server": f"socks5://{ip}:{port}"}
+            proxy_data = data["data"]
+            return {"server": f"socks5://{proxy_data['ip']}:{proxy_data['port']}"}
     except urllib.error.HTTPError as exc:
         print(f"获取代理失败: 状态码={exc.code}, 原因={exc.reason}")
     except TimeoutError as exc:

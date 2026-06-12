@@ -26,8 +26,6 @@ if __name__ == "__main__":
 
     browser, context, page = init_browser_for_login()
     app.info("浏览器已启动")
-
-    app.info("正在打开登录页面...")
     page.goto("https://accounts.google.com", timeout=60000)
     app.info("请在浏览器中完成登录，然后按回车键继续...")
     input("登录完成后按回车键继续...")
