@@ -1,5 +1,6 @@
 """CloakBrowser 异步抓取辅助函数。"""
 import asyncio
+import json
 import random
 from datetime import datetime
 from pathlib import Path
@@ -122,8 +123,12 @@ async def has_login_avatar_async(page):
     '''
 
 async def _wait_fxqlme_response_text(page, url, account_name, logger, scene):
+    # await page.goto+头像判断 → 属于监听块内部
     async with page.expect_response(
-        lambda response: "fXqlme" in response.url,
+        lambda response: (
+            "/_/TrendsUi/data/batchexecute" in response.url
+            and "rpcids=fXqlme" in response.url
+        ),
         timeout=timeout,
     ) as response_info:
         await page.goto(url, timeout=timeout, wait_until="domcontentloaded")
@@ -178,10 +183,12 @@ async def fetch_with_page_async(context, page, url, retries=2, logger=None, acco
                     page,
                     SCREENSHOTS_DIR / f"fetch_success_{account_name or 'unknown'}_{_now_ts()}.png",
                     logger,
-                )
+            )
 
             if state_path:
-                await context.storage_state(path=state_path)
+                state = await context.storage_state()
+                with Path(state_path).open("w", encoding="utf-8") as f:
+                    json.dump(state, f, indent=2, ensure_ascii=False)
                 logger.info("State更新成功")
 
             return response_text
@@ -238,7 +245,9 @@ async def refresh_account_cookies_async(context, page, account_name, logger, sta
             "cookie_update",
         )
         if response_text and state_path:
-            await context.storage_state(path=state_path)
+            state = await context.storage_state()
+            with Path(state_path).open("w", encoding="utf-8") as f:
+                json.dump(state, f, indent=2, ensure_ascii=False)
             logger.info("State更新成功")
             return True
 

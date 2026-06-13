@@ -12,6 +12,7 @@
 3. 按回车键确认，状态会被导出
 """
 import argparse
+import json
 from pathlib import Path
 
 from core.fetcher import init_browser_for_login, close_browser
@@ -36,7 +37,9 @@ if __name__ == "__main__":
         target = "states/state.json"
 
     Path(target).parent.mkdir(parents=True, exist_ok=True)
-    context.storage_state(path=target)
+    state = context.storage_state()
+    with open(target, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2, ensure_ascii=False)
     app.info(f"State导出成功: {target}")
 
     app.info("关闭浏览器")

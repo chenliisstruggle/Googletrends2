@@ -31,7 +31,7 @@ FORMATTED_DIR = DIR / "formatted"
 
 INTERNAL_RETRIES_PER_ACCOUNT = 3
 #单个账号对同一个任务的最大重试次数。失败后换代理重试，3次都失败才移交给其它账号
-COOKIE_REFRESH_INTERVAL_SECONDS = 600
+COOKIE_REFRESH_INTERVAL_SECONDS = 86400  # 不更新state（24hour）
 #等待整点期间，每600秒（10分钟）刷新一次State，保持登录态不过期
 STOP_REFRESH_BEFORE_HOUR_SECONDS = 600
 #整点前600秒（10分钟）停止刷新 State，避免刷新操作影响整点抓取的启动
@@ -208,7 +208,7 @@ async def process_combo(session, combo, account_stats):
             raw = None
             data = None
             session.logger.error(f"抓取或解析异常: {type(exc).__name__}: {exc}")
-
+        
         if raw and data and (data.get("topSearches") or data.get("risingSearches")):
             try:
                 record_count = await save_and_upload(combo, data, session.logger)
