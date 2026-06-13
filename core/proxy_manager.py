@@ -6,7 +6,7 @@ import urllib.request
 
 def fetch_proxy():
     """从代理服务获取一个新的SOCKS5代理。"""
-    api_url = "https://dvapi.rebirthproxy.com/cmapi.php?rq=distribute&user=chenli&token=ZU9FaDFadGQrQWlBV3psNVEwbDV2QT09&auth=0&geo=US&city=328365&agreement=0&timeout=10&num=1&rtype=0"
+    api_url = "https://dvapi.rebirthproxy.com/cmapi.php?rq=distribute&user=chenli&token=ZU9FaDFadGQrQWlBV3psNVEwbDV2QT09&auth=0&geo=US&city=322560&agreement=0&timeout=10&num=1&rtype=0"
     try:
         req = urllib.request.Request(
             api_url,

@@ -123,15 +123,12 @@ async def has_login_avatar_async(page):
     '''
 
 async def _wait_fxqlme_response_text(page, url, account_name, logger, scene):
-    # await page.goto+头像判断 → 属于监听块内部
     async with page.expect_response(
-        lambda response: (
-            "/_/TrendsUi/data/batchexecute" in response.url
-            and "rpcids=fXqlme" in response.url
-        ),
+        lambda response: "fXqlme" in response.url and response.status == 200,
         timeout=timeout,
     ) as response_info:
         await page.goto(url, timeout=timeout, wait_until="domcontentloaded")
+        await asyncio.sleep(random.uniform(1.5, 2.5))
 
         if not await has_login_avatar_async(page):
             await _safe_screenshot(
@@ -142,10 +139,6 @@ async def _wait_fxqlme_response_text(page, url, account_name, logger, scene):
             raise AccountLoggedOutError(scene)
 
     response = await response_info.value
-    if response.status != 200:
-        logger.warning(f"fXqlme状态异常:{response.status}")
-        return None
-
     response_text = await response.text()
     if ")]}'" not in response_text:
         logger.error("fXqlme响应格式异常，缺少)]}'前缀")
