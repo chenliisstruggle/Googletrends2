@@ -31,6 +31,11 @@ gprops = [
     "youtube",
 ]
 
+# 固定无数据或不需要抓取的组合
+skip_combinations = {
+    ("TZ", "now 7-d", "froogle"),
+}
+
 # 代理配置（SOCKS5）
 # proxy = {"server": "socks5://47.90.224.62:59989"}
 proxy = {"server": "socks5://13.245.117.122:40000","username": "chenli","password": "8c7b9237"}

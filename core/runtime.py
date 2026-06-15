@@ -8,6 +8,7 @@ from itertools import product
 from pathlib import Path
 
 from config.settings import accounts, countries, dates, gprops
+from config.settings import skip_combinations
 from config.settings import proxy as fallback_proxy
 from core import scheduler
 from core.fetcher import (
@@ -152,7 +153,11 @@ class AccountSession:
 
 def all_combinations():
     """返回配置里的全部Google Trends组合"""
-    return list(product(countries, dates, gprops))
+    return [
+        combo
+        for combo in product(countries, dates, gprops)
+        if combo not in skip_combinations
+    ]
 
 
 def distribute_combinations(active_sessions, combinations):

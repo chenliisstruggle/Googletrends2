@@ -222,6 +222,12 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sum(len(queue) for queue in queues.values()), 25)
         self.assertEqual([len(queues[name]) for name in ["A", "B", "C"]], [9, 8, 8])
 
+    def test_all_combinations_skips_known_empty_combo(self):
+        combinations = runtime.all_combinations()
+
+        self.assertNotIn(("TZ", "now 7-d", "froogle"), combinations)
+        self.assertEqual(len(combinations), 24)
+
     async def test_failed_retry_queue_skips_own_combo(self):
         combo = ("US", "now 7-d", "web")
         retry_queue = runtime.FailedRetryQueue()
