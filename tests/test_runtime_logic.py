@@ -422,11 +422,10 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         finally:
             fetcher.asyncio.sleep = original_sleep
 
-        self.assertEqual(caught.exception.scene, "cookie_update")
+        self.assertEqual(caught.exception.scene, "state_update")
 
     async def test_account_cookie_refresh_marks_session_disabled_when_login_lost(self):
-        session = runtime.AccountSession({"name": "account_1", "state": "states/state1.json"})
-        session.browser = _CloseableBrowser()
+        session = runtime.AccountSession(_CloseableBrowser(), {"name": "account_1", "state": "states/state1.json"})
 
         async def fake_refresh(_context, _page, _name, _logger, **_kwargs):
             raise fetcher.AccountLoggedOutError("cookie_update")
@@ -494,8 +493,7 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([item.combo for item in remaining], combos)
 
     async def test_account_cookie_refresh_rebuilds_each_attempt_and_closes_after_success(self):
-        session = runtime.AccountSession({"name": "account_1", "state": "states/state1.json"})
-        session.browser = _CloseableBrowser()
+        session = runtime.AccountSession(_CloseableBrowser(), {"name": "account_1", "state": "states/state1.json"})
         calls = []
         created = []
         contexts = []
@@ -543,8 +541,7 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(session.page)
 
     async def test_account_cookie_refresh_closes_context_when_all_attempts_fail(self):
-        session = runtime.AccountSession({"name": "account_1", "state": "states/state1.json"})
-        session.browser = _CloseableBrowser()
+        session = runtime.AccountSession(_CloseableBrowser(), {"name": "account_1", "state": "states/state1.json"})
         calls = []
         contexts = []
         pages = []
@@ -582,8 +579,7 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(session.page)
 
     async def test_account_context_uses_fallback_proxy_when_provider_fails(self):
-        session = runtime.AccountSession({"name": "account_1"})
-        session.browser = _CloseableBrowser()
+        session = runtime.AccountSession(_CloseableBrowser(), {"name": "account_1"})
         seen = {}
         original_fetch_proxy = runtime.fetch_proxy
         original_create_context = runtime.create_new_context_async
