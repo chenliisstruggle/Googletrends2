@@ -39,7 +39,7 @@ proxy = {"server": "socks5://13.245.117.122:40000","username": "chenli","passwor
 # Playwright 设置
 # 浏览器身份
 user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
-timeout = 60_000  # 页面加载超时（毫秒）
+timeout = 50_000  # 页面加载超时（毫秒）
 
 # 账号配置
 accounts = [

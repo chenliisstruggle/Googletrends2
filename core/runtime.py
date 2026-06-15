@@ -42,8 +42,8 @@ CONTEXT_CLOSE_TIMEOUT_SECONDS = 15
 class AccountSession:
     """单个账号的短生命周期 Context 管理器。"""
 
-    def __init__(self, browser, account_config):
-        self.browser = browser
+    def __init__(self, account_config):
+        self.browser = None
         self.config = account_config
         self.name = account_config["name"]
         self.logger = get_logger(self.name)
@@ -58,6 +58,8 @@ class AccountSession:
         """标记账号可用；Context 在抓取或 State 更新开始时再创建。"""
         if self.disabled:
             return False
+        if self.browser is None:
+            self.browser = await launch_browser_async()
         self.online = True
         return True
 
@@ -72,6 +74,8 @@ class AccountSession:
     async def rebuild_context(self, reason):
         """先关闭旧 Page/Context，再换代理重建并加载账号 State。"""
         await self.close_context()
+        if self.browser is None:
+            self.browser = await launch_browser_async()
 
         self.proxy = await asyncio.to_thread(fetch_proxy)
         if not self.proxy:
@@ -124,6 +128,13 @@ class AccountSession:
     async def close(self):
         """程序退出时关闭本账号 Page/Context。"""
         await self.close_context()
+        if self.browser:
+            try:
+                await self.browser.close()
+            except Exception as exc:
+                self.logger.warning(f"关闭账号Browser失败，已忽略: {type(exc).__name__}: {exc}")
+            finally:
+                self.browser = None
         self.online = False
 
     async def mark_login_lost(self, scene):
@@ -511,14 +522,13 @@ async def sleep_until(target):
 
 
 async def run_all_async(run_once=False, run_immediately=False):
-    """启动一个全局浏览器，并循环执行整点抓取。"""
+    
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     FORMATTED_DIR.mkdir(parents=True, exist_ok=True)
     scheduler.install_signal_handlers()
 
     app.info("程序启动")
-    browser = await launch_browser_async()
-    sessions = [AccountSession(browser, account) for account in accounts]
+    sessions = [AccountSession(account) for account in accounts]
 
     try:
         init_results = await asyncio.gather(
@@ -543,6 +553,5 @@ async def run_all_async(run_once=False, run_immediately=False):
                 break
             await wait_with_cookie_refresh(sessions)
     finally:
-        app.info("程序退出，关闭账号Context和全局浏览器")
+        app.info("程序退出，关闭账号Context和Browser")
         await asyncio.gather(*(session.close() for session in sessions), return_exceptions=True)
-        await browser.close()

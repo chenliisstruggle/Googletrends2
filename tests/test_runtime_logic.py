@@ -133,6 +133,14 @@ class _CloseableContext:
         self.closed = True
 
 
+class _CloseableBrowser:
+    def __init__(self):
+        self.closed = False
+
+    async def close(self):
+        self.closed = True
+
+
 class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
     def test_seconds_until_next_hour(self):
         now = datetime(2026, 6, 6, 9, 8, 0)
@@ -176,12 +184,14 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         original_sleep = runtime.asyncio.sleep
         original_next_hour_at = runtime.scheduler.next_hour_at
         original_is_running = runtime.scheduler.is_running
+        original_refresh_interval = runtime.COOKIE_REFRESH_INTERVAL_SECONDS
 
         runtime.datetime = FakeDatetime
         runtime.time.time = lambda: clock["now"].timestamp()
         runtime.asyncio.sleep = fake_sleep
         runtime.scheduler.next_hour_at = lambda: end_at
         runtime.scheduler.is_running = lambda: clock["now"] < end_at
+        runtime.COOKIE_REFRESH_INTERVAL_SECONDS = 600
         try:
             await runtime.wait_with_cookie_refresh([_RefreshSession("A", refresh_calls)])
         finally:
@@ -190,6 +200,7 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
             runtime.asyncio.sleep = original_sleep
             runtime.scheduler.next_hour_at = original_next_hour_at
             runtime.scheduler.is_running = original_is_running
+            runtime.COOKIE_REFRESH_INTERVAL_SECONDS = original_refresh_interval
 
         self.assertEqual(
             [call.strftime("%H:%M") for call in refresh_calls],
@@ -414,7 +425,8 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(caught.exception.scene, "cookie_update")
 
     async def test_account_cookie_refresh_marks_session_disabled_when_login_lost(self):
-        session = runtime.AccountSession(object(), {"name": "account_1", "state": "states/state1.json"})
+        session = runtime.AccountSession({"name": "account_1", "state": "states/state1.json"})
+        session.browser = _CloseableBrowser()
 
         async def fake_refresh(_context, _page, _name, _logger, **_kwargs):
             raise fetcher.AccountLoggedOutError("cookie_update")
@@ -482,7 +494,8 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([item.combo for item in remaining], combos)
 
     async def test_account_cookie_refresh_rebuilds_each_attempt_and_closes_after_success(self):
-        session = runtime.AccountSession(object(), {"name": "account_1", "state": "states/state1.json"})
+        session = runtime.AccountSession({"name": "account_1", "state": "states/state1.json"})
+        session.browser = _CloseableBrowser()
         calls = []
         created = []
         contexts = []
@@ -530,7 +543,8 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(session.page)
 
     async def test_account_cookie_refresh_closes_context_when_all_attempts_fail(self):
-        session = runtime.AccountSession(object(), {"name": "account_1", "state": "states/state1.json"})
+        session = runtime.AccountSession({"name": "account_1", "state": "states/state1.json"})
+        session.browser = _CloseableBrowser()
         calls = []
         contexts = []
         pages = []
@@ -568,7 +582,8 @@ class RuntimeLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(session.page)
 
     async def test_account_context_uses_fallback_proxy_when_provider_fails(self):
-        session = runtime.AccountSession(object(), {"name": "account_1"})
+        session = runtime.AccountSession({"name": "account_1"})
+        session.browser = _CloseableBrowser()
         seen = {}
         original_fetch_proxy = runtime.fetch_proxy
         original_create_context = runtime.create_new_context_async

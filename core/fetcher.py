@@ -65,7 +65,7 @@ def build_url(geo, date, gprop="web"):
 
 
 async def launch_browser_async():
-    """启动唯一的全局CloakBrowser实例。"""
+    """启动CloakBrowser实例。"""
     return await launch_async(
         headless=True,
         stealth_args=True,
@@ -139,6 +139,7 @@ async def _wait_fxqlme_response_text(page, url, account_name, logger, scene):
             raise AccountLoggedOutError(scene)
 
     response = await response_info.value
+    # logger.info(f"fXqlme状态码: {response.status}")
     response_text = await response.text()
     if ")]}'" not in response_text:
         logger.error("fXqlme响应格式异常，缺少)]}'前缀")
@@ -148,10 +149,7 @@ async def _wait_fxqlme_response_text(page, url, account_name, logger, scene):
 
 
 async def fetch_with_page_async(context, page, url, retries=2, logger=None, account_name=None, state_path=None):
-    """
-    使用已有页面抓取 Trends Explore
-    先监听 fXqlme 接口响应，再检查页面登录头像，最后返回原始文本。
-    """
+
     if logger is None:
         from core.logger import app as logger
     try:
@@ -235,7 +233,7 @@ async def refresh_account_cookies_async(context, page, account_name, logger, sta
             COOKIE_CHECK_URL,
             account_name,
             logger,
-            "cookie_update",
+            "state_update",
         )
         if response_text and state_path:
             state = await context.storage_state()
