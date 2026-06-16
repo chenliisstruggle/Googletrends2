@@ -79,7 +79,7 @@ async def launch_browser_async():
 
 
 async def create_new_context_async(browser, new_proxy=None, storage_state=None):
-    """创建账号隔离的 Context 和页面。"""
+    """创建账号隔离的Context和页面。"""
     context = await browser.new_context(
         proxy=new_proxy,
         storage_state=storage_state,

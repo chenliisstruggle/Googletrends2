@@ -129,7 +129,7 @@ class AccountSession:
 
     async def mark_login_lost(self, scene):
         if not self.disabled:
-            if scene == "cookie_update":
+            if scene in ("cookie_update", "state_update"):
                 self.logger.error(f"账号已掉登录，停止本账号后续State更新：{self.name}")
             else:
                 self.logger.error(f"账号已掉登录，停止本账号后续抓取：{self.name}")

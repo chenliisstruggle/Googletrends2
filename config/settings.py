@@ -50,5 +50,6 @@ timeout = 50_000  # 页面加载超时（毫秒）
 accounts = [
     {"name": "account_1", "state": "states/state1.json"},
     {"name": "account_2", "state": "states/state2.json"},
-    # {"name": "account_3", "state": "states/state3.json"},
+    {"name": "account_3", "state": "states/state3.json"},
+    {"name": "account_4", "state": "states/state4.json"},
 ]
