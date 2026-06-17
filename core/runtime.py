@@ -218,14 +218,14 @@ async def process_combo(session, combo, account_stats):
             try:
                 record_count = await save_and_upload(combo, data, session.logger)
                 account_stats.success += 1
-                session.logger.info(f"抓取成功:{geo}|{date}|{gprop}({record_count}条)")
+                session.logger.info(f"完成:{geo}|{date}|{gprop}")
                 return True
             except Exception as exc:
                 session.logger.error(f"保存异常:{type(exc).__name__}: {exc}")
 
         if attempt < INTERNAL_RETRIES_PER_ACCOUNT:
             session.logger.warning(
-                f"换代理重试 ({attempt + 1}/{INTERNAL_RETRIES_PER_ACCOUNT}): {geo}|{date}|{gprop}"
+                f"换代理重试 ({attempt + 1}/{INTERNAL_RETRIES_PER_ACCOUNT}):{geo}|{date}|{gprop}"
             )
             await session.rebuild_context("换代理重建Context")
             await asyncio.sleep(random.uniform(1.5, 3.0))
@@ -253,12 +253,9 @@ async def save_and_upload(combo, data, logger):
     with formatted_file.open("w", encoding="utf-8") as f:
         json.dump(records, f, ensure_ascii=False, indent=2)
 
-    # from reporter.uploader import upload_data
-    # upload_ok, _ = await asyncio.to_thread(upload_data, records, logger)
-    # if upload_ok:
-    #     logger.info(f"上报成功:{geo}|{date}|{gprop}({len(records)}条)")
-    # else:
-    #     logger.warning(f"上报失败或无数据:{geo}|{date}|{gprop}")
+    from reporter.uploader import upload_data
+
+    await asyncio.to_thread(upload_data, records, logger)
     return len(records)
 
 

@@ -9,7 +9,7 @@ LOG_DIR.mkdir(exist_ok=True)
 
 LOG_FORMAT = "%(asctime)s %(levelname)s %(message)s"
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
-BACKUP_DAYS = 7
+BACKUP_DAYS = 3
 
 _loggers = {}
 
