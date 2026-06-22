@@ -312,10 +312,14 @@ async def run_primary_tasks(session, combinations, stats, system_stats, retry_en
 async def run_retry_from_queue(session, retry_queue, all_primary_done, stats, system_stats):
     """本账号任务完成后，接手其它账号的失败组合重试一次。"""
     while scheduler.is_running():
+        '''
+        scheduler.is_running()：全局调度器运行标记
+        只要定时调度服务没停止，就持续循环处理重试任务。
+        '''
         if getattr(session, "disabled", False) or not getattr(session, "online", True):
             return
 
-        item = await retry_queue.get_for(session.name)
+        item = await retry_queue.get_for(session.name) #从账号专属重试队列取出失败任务
         if item is None:
             if all_primary_done.is_set():
                 return
